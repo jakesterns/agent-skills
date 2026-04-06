@@ -26,3 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Update, uninstall, and list commands for skill lifecycle management
 - `marketplace.json` configuration for marketplace API and scan settings
 - Scan rules pattern database (`scripts/scan-rules/patterns.txt`)
+- Claude Code plugin marketplace registration (`.claude-plugin/marketplace.json`)
+  - Repo serves as a native Claude Code plugin marketplace (`agent-skills-hub`)
+  - Plugin wrappers auto-generated from `skills.json` via `scripts/sync-plugins.sh`
+  - Users can add via `/plugin marketplace add jakesterns/agent-skills`
+- Plugin command bridge (`--plugin` flag)
+  - Paste SkillsMP plugin commands directly into `install-skill.sh`
+  - Auto-detects `name@marketplace` format
+  - Resolves plugin sources via SkillsMP API, then routes through the full security pipeline
+  - Extracts skills from Claude Code plugin directory structures

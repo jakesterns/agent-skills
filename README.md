@@ -115,17 +115,19 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full schema and conventions.
 
 ## Marketplace Integration
 
-Install skills from [SkillsMP](https://skillsmp.com) and other GitHub-hosted skill repositories using the built-in CLI:
+Install skills from [SkillsMP](https://skillsmp.com) and other sources using the built-in CLI:
 
 ```bash
 # Search the marketplace
 ./scripts/install-skill.sh search "docker optimization"
-./scripts/install-skill.sh search --ai "skill for optimizing multi-stage Docker builds"
 
-# Install with security scanning, format translation, and provider linking
+# Install from search results
 ./scripts/install-skill.sh install 3 --category=devops
 
-# Install directly from GitHub
+# Paste a plugin command directly from SkillsMP
+./scripts/install-skill.sh install --plugin "my-skill@some-marketplace" --category=devops
+
+# Install from a GitHub URL
 ./scripts/install-skill.sh install \
   --github https://github.com/user/repo/tree/main/skills/my-skill \
   --category=devops --ref=v1.0.0
@@ -137,6 +139,24 @@ Install skills from [SkillsMP](https://skillsmp.com) and other GitHub-hosted ski
 ```
 
 Every installation passes through a **6-stage pipeline**: search → fetch → security scan → transform → install → link providers. The security scanner validates frontmatter, checks for data exfiltration patterns, inspects scripts, and verifies GitHub provenance before any files enter the repo.
+
+### This Repo as a Claude Code Plugin Marketplace
+
+This repository is also a native **Claude Code plugin marketplace**. Claude Code users can browse and install skills directly:
+
+```bash
+# Add this repo as a marketplace in Claude Code
+/plugin marketplace add jakesterns/agent-skills
+
+# Install a skill as a Claude Code plugin
+/plugin install code-review@agent-skills-hub
+```
+
+To keep the plugin marketplace in sync after adding new skills, run:
+
+```bash
+./scripts/sync-plugins.sh
+```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for full marketplace CLI documentation.
 

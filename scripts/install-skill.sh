@@ -25,6 +25,7 @@
 #   --providers=<a,b,c>          Comma-separated provider list (default: all)
 #   --ref=<tag-or-sha>           Git ref to pin (default: latest tag or HEAD)
 #   --github <url>               Install from a direct GitHub URL
+#   --plugin <name@marketplace>  Install from a Claude Code plugin command
 #   --force                      Override WARN scan results
 #   --skip-link                  Skip provider stub generation
 #   --create-category            Allow creating a new category
@@ -121,6 +122,7 @@ cmd_install() {
   local providers=""
   local ref=""
   local github_url=""
+  local plugin_id=""
   local force="false"
   local skip_link=false
   local create_category=false
@@ -131,6 +133,7 @@ cmd_install() {
       --providers=*)      providers="${1#*=}"; shift ;;
       --ref=*)            ref="${1#*=}"; shift ;;
       --github)           github_url="$2"; shift 2 ;;
+      --plugin)           plugin_id="$2"; shift 2 ;;
       --force)            force="--force"; shift ;;
       --skip-link)        skip_link=true; shift ;;
       --create-category)  create_category=true; shift ;;
@@ -138,9 +141,19 @@ cmd_install() {
     esac
   done
 
-  if [[ -z "$target" && -z "$github_url" ]]; then
+  # Auto-detect plugin format: "name@marketplace" or pasted "claude plugin install ..."
+  if [[ -z "$plugin_id" && -n "$target" ]]; then
+    if [[ "$target" =~ ^claude\ +plugin ]] || [[ "$target" =~ @[a-z0-9-]+$ ]]; then
+      plugin_id="$target"
+      target=""
+    fi
+  fi
+
+  if [[ -z "$target" && -z "$github_url" && -z "$plugin_id" ]]; then
     error "Usage: $0 install <skill-id-or-name> [options]"
     error "       $0 install --github <url> --category=<cat>"
+    error "       $0 install --plugin <name@marketplace> --category=<cat>"
+    error "       $0 install --plugin 'claude plugin install name@marketplace' --category=<cat>"
     exit 1
   fi
 
@@ -158,9 +171,63 @@ cmd_install() {
   check_deps
 
   # Resolve source
-  local repo_url="" skill_path="" source_ref="" marketplace=""
+  local repo_url="" skill_path="" source_ref="" marketplace="" is_plugin=false
 
-  if [[ -n "$github_url" ]]; then
+  if [[ -n "$plugin_id" ]]; then
+    # === Plugin format: name@marketplace or "claude plugin install ..." ===
+    is_plugin=true
+    eval "$(parse_plugin_id "$plugin_id")" || exit 1
+    marketplace="${plugin_marketplace:-skillsmp}"
+
+    step "Resolving plugin: $plugin_name"
+
+    eval "$(resolve_plugin_source "$plugin_name" "$plugin_marketplace")" || exit 1
+
+    if [[ "$local" == "true" ]]; then
+      # Plugin exists in our local marketplace — just register it
+      info "Plugin '$plugin_name' is already in this repository"
+      info "Linking to existing skill at: $plugin_path"
+
+      # Check if skill is already registered
+      local existing
+      existing=$(jq -r --arg n "$plugin_name" '.skills[] | select(.name == $n) | .name' "$MANIFEST" 2>/dev/null || echo "")
+      if [[ -n "$existing" ]]; then
+        info "Skill '$plugin_name' is already registered in skills.json"
+        return 0
+      fi
+
+      # Find the actual skill.md in the plugin path
+      local plugin_full_path="$REPO_ROOT/$plugin_path"
+      if [[ -d "$plugin_full_path/skills" ]]; then
+        local skill_md
+        skill_md=$(find "$plugin_full_path/skills" -name "SKILL.md" -type f | head -1)
+        if [[ -n "$skill_md" ]]; then
+          prepare_staging
+          local skill_parent
+          skill_parent=$(dirname "$skill_md")
+          mkdir -p "$STAGING_DIR/skill"
+          cp -r "$skill_parent/." "$STAGING_DIR/skill/"
+          scan_skill "$STAGING_DIR/skill" "$force" || { cleanup_staging; exit 1; }
+          transform_skill "$STAGING_DIR/skill" "$category" "$providers" || { cleanup_staging; exit 1; }
+          install_skill "$STAGING_DIR/skill" "$category" "" "" "" "" || { cleanup_staging; exit 1; }
+          if ! $skip_link; then
+            link_providers "$plugin_name" "$category" "$providers"
+          fi
+          cleanup_staging
+        fi
+      fi
+      echo ""
+      echo -e "${GREEN}${BOLD}Installation complete!${NC}"
+      echo ""
+      return 0
+    fi
+
+    # External plugin — resolve to repo
+    repo_url="$repo_url"
+    skill_path="${skill_path:-.}"
+    source_ref="${ref:-${match_ref:-HEAD}}"
+
+  elif [[ -n "$github_url" ]]; then
     # Direct GitHub URL
     eval "$(parse_github_url "$github_url")"
     repo_url="$repo"
@@ -204,6 +271,11 @@ cmd_install() {
   # === STAGE 1: Fetch ===
   prepare_staging
   fetch_skill_from_github "$repo_url" "$skill_path" "$source_ref" > /dev/null || exit 1
+
+  # If plugin format, extract skill from plugin structure
+  if $is_plugin; then
+    fetch_skill_from_plugin "$STAGING_DIR/skill" > /dev/null || exit 1
+  fi
 
   # === STAGE 2: Security Scan ===
   scan_skill "$STAGING_DIR/skill" "$force"
@@ -394,6 +466,7 @@ INSTALL OPTIONS:
   --providers=<a,b,c>         Provider list (default: all configured)
   --ref=<tag-or-sha>          Git ref to pin (default: HEAD)
   --github <url>              Install from direct GitHub URL
+  --plugin <name@market>      Install from Claude Code plugin command
   --force                     Override WARN scan results
   --skip-link                 Skip provider stub generation
   --create-category           Allow creating a new category
@@ -412,6 +485,18 @@ EXAMPLES:
   ./scripts/install-skill.sh install \
     --github https://github.com/user/repo/tree/main/skills/my-skill \
     --category=devops --ref=v1.0.0
+
+  # Install from a SkillsMP plugin command (paste from website)
+  ./scripts/install-skill.sh install \
+    --plugin "my-skill@some-marketplace" --category=devops
+
+  # Paste the full Claude Code command directly
+  ./scripts/install-skill.sh install \
+    --plugin "claude plugin install my-skill@some-marketplace" \
+    --category=devops
+
+  # Auto-detect plugin format (name@marketplace)
+  ./scripts/install-skill.sh install my-skill@some-marketplace --category=devops
 
   # Scan before installing
   ./scripts/install-skill.sh scan https://github.com/user/repo/tree/main/skills/my-skill

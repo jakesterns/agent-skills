@@ -82,7 +82,26 @@ Install skills from [SkillsMP](https://skillsmp.com) or any GitHub-hosted skill 
   --category=code-quality --ref=v1.0.0
 ```
 
+You can also paste a plugin command directly from SkillsMP:
+
+```bash
+./scripts/install-skill.sh install \
+  --plugin "my-skill@some-marketplace" --category=code-quality
+```
+
 The installer creates the skill directory, transforms SKILL.md to the repo format, registers it in `skills.json`, and generates a Claude Code provider adaptation stub at `providers/claude-code.md` ready for customization.
+
+### Native Plugin Marketplace
+
+This repo is registered as a Claude Code plugin marketplace. You can browse and install skills directly in Claude Code without the CLI:
+
+```bash
+# Add this repo as a marketplace (one-time setup)
+/plugin marketplace add jakesterns/agent-skills
+
+# Browse and install skills
+/plugin install code-review@agent-skills-hub
+```
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md#installing-skills-from-marketplaces) for the full CLI reference.
 

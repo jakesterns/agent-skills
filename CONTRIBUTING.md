@@ -161,6 +161,18 @@ The `scripts/install-skill.sh` CLI automates skill installation from external so
 # Install from search results
 ./scripts/install-skill.sh install 3 --category=devops
 
+# Paste a plugin command from SkillsMP
+./scripts/install-skill.sh install \
+  --plugin "my-skill@some-marketplace" --category=devops
+
+# Or paste the full Claude Code command directly
+./scripts/install-skill.sh install \
+  --plugin "claude plugin install my-skill@some-marketplace" \
+  --category=devops
+
+# Auto-detect plugin format (name@marketplace)
+./scripts/install-skill.sh install my-skill@some-marketplace --category=devops
+
 # Install from a GitHub URL
 ./scripts/install-skill.sh install \
   --github https://github.com/user/repo/tree/main/skills/my-skill \
@@ -212,6 +224,23 @@ Marketplace-installed skills include a `source` block in `skills.json` for track
 ```
 
 See `./scripts/install-skill.sh help` for the full CLI reference.
+
+### Claude Code Plugin Marketplace
+
+This repo is also a native Claude Code plugin marketplace. After adding or modifying skills, run:
+
+```bash
+./scripts/sync-plugins.sh
+```
+
+This regenerates the `plugins/` directory and `.claude-plugin/marketplace.json` so Claude Code users can discover and install skills via:
+
+```bash
+/plugin marketplace add jakesterns/agent-skills
+/plugin install code-review@agent-skills-hub
+```
+
+Always run `sync-plugins.sh` before tagging a release to ensure the plugin marketplace is current.
 
 ## Pull Request Process
 
