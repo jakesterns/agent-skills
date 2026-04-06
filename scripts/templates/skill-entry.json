@@ -1,0 +1,19 @@
+{
+  "name": "{{NAME}}",
+  "display_name": "{{DISPLAY_NAME}}",
+  "description": "{{DESCRIPTION}}",
+  "category": "{{CATEGORY}}",
+  "path": "skills/{{CATEGORY}}/{{NAME}}/skill.md",
+  "version": "{{VERSION}}",
+  "tags": [],
+  "providers": [],
+  "provider_adaptations": [],
+  "source": {
+    "marketplace": "{{MARKETPLACE}}",
+    "repo": "{{REPO}}",
+    "ref": "{{REF}}",
+    "original_path": "{{ORIGINAL_PATH}}",
+    "installed_at": "{{DATE}}",
+    "scan_result": "{{SCAN_RESULT}}"
+  }
+}

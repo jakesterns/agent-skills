@@ -1,0 +1,27 @@
+{
+  "marketplaces": {
+    "skillsmp": {
+      "api_base": "https://skillsmp.com/api/v1",
+      "search_endpoint": "/skills/search",
+      "ai_search_endpoint": "/skills/ai-search",
+      "auth_env_var": "SKILLSMP_API_KEY"
+    }
+  },
+  "providers": [
+    "claude-code",
+    "codex",
+    "copilot",
+    "openclaw",
+    "hermes-agent"
+  ],
+  "scan": {
+    "min_github_stars": 2,
+    "block_shell_execution": true,
+    "block_network_calls": true,
+    "require_review_for_scripts": true
+  },
+  "install": {
+    "default_version": "1.0.0",
+    "default_author": "marketplace (external)"
+  }
+}

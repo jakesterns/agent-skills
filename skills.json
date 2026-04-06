@@ -1,0 +1,44 @@
+{
+  "$schema": "./schemas/skills-manifest.schema.json",
+  "version": "0.1.0",
+  "categories": [
+    {
+      "name": "code-quality",
+      "display_name": "Code Quality",
+      "description": "Skills for code review, linting, simplification, and refactoring."
+    },
+    {
+      "name": "git-workflow",
+      "display_name": "Git Workflow",
+      "description": "Skills for commits, pull requests, changelogs, and branching."
+    },
+    {
+      "name": "testing",
+      "display_name": "Testing",
+      "description": "Skills for unit tests, coverage analysis, and test generation."
+    },
+    {
+      "name": "documentation",
+      "display_name": "Documentation",
+      "description": "Skills for docstrings, API docs, and README generation."
+    },
+    {
+      "name": "devops",
+      "display_name": "DevOps",
+      "description": "Skills for Docker, CI/CD, deployment, and infrastructure."
+    }
+  ],
+  "skills": [
+    {
+      "name": "code-review",
+      "display_name": "Code Review",
+      "description": "Reviews code changes for quality, correctness, style, and potential issues.",
+      "category": "code-quality",
+      "path": "skills/code-quality/code-review/skill.md",
+      "version": "1.0.0",
+      "tags": ["review", "quality", "style", "correctness", "best-practices"],
+      "providers": ["claude-code", "codex", "copilot", "openclaw", "hermes-agent"],
+      "provider_adaptations": ["claude-code"]
+    }
+  ]
+}

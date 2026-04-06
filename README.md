@@ -2,25 +2,157 @@
 
 Universal skills, prompts, and markdown resources for AI coding agents — designed to work across providers and tools.
 
-## Purpose
+## Overview
 
-This repository serves as a centralized collection of reusable agent skills and reference documents that can be shared globally across multiple AI agent platforms:
+A centralized, version-controlled collection of reusable agent skills and reference documents shared across AI coding agent platforms. Skills are provider-agnostic by default with optional platform-specific adaptations.
 
-- **Claude Code** (Anthropic)
-- **Codex** (OpenAI)
-- **Copilot** (GitHub)
-- **OpenClaw**
-- **Hermes Agent**
-- Other compatible agent frameworks
+### Supported Providers
 
-## Structure
+| Provider | Integration Guide | Status |
+| --- | --- | --- |
+| [Claude Code](providers/claude-code.md) | Anthropic's CLI agent | Active |
+| [Codex](providers/codex.md) | OpenAI's coding agent | Planned |
+| [GitHub Copilot](providers/copilot.md) | GitHub's AI pair programmer | Planned |
+| [OpenClaw](providers/openclaw.md) | OpenClaw agent framework | Planned |
+| [Hermes Agent](providers/hermes-agent.md) | Hermes agent framework | Planned |
 
-Skills and resources are organized to be provider-agnostic where possible, with provider-specific adaptations as needed.
+## Repository Structure
 
-## Usage
+```text
+agent-skills/
+├── skills/              # Executable agent skills (verb-oriented)
+│   ├── code-quality/    # Review, linting, simplification
+│   ├── git-workflow/    # Commits, PRs, changelogs
+│   ├── testing/         # Unit tests, coverage, test generation
+│   ├── documentation/   # Docstrings, API docs
+│   └── devops/          # Docker, CI/CD, deployment
+├── references/          # Non-executable context documents (noun-oriented)
+│   ├── coding-standards/
+│   ├── testing-patterns/
+│   ├── architecture/
+│   └── security/
+├── providers/           # Integration guides per platform
+├── scripts/             # Validation and index generation
+├── skills.json          # Machine-readable skill registry
+├── CONTRIBUTING.md      # How to add skills and contribute
+└── CHANGELOG.md         # Release history
+```
 
-Reference or symlink the skills and markdown files from this repo into your project's agent configuration. See individual skill directories for provider-specific setup instructions.
+### Skills vs. References
+
+- **Skills** (`skills/`) contain instructions that an agent *executes*. They are verb-oriented: `code-review`, `lint-fix`, `generate-tests`.
+- **References** (`references/`) contain knowledge that an agent *reads* for context. They are noun-oriented: `typescript`, `rest-api-design`.
+
+## Quick Start
+
+### 1. Add to Your Project
+
+**Git submodule** (recommended):
+
+```bash
+git submodule add https://github.com/jakesterns/agent-skills.git .agent-skills
+cd .agent-skills && git checkout v0.1.0 && cd ..
+git add .agent-skills .gitmodules
+git commit -m "Add agent-skills submodule at v0.1.0"
+```
+
+**Clone to a shared location**:
+
+```bash
+git clone https://github.com/jakesterns/agent-skills.git ~/.agent-skills
+cd ~/.agent-skills && git checkout v0.1.0
+```
+
+**Raw URL** (single file):
+
+```text
+https://raw.githubusercontent.com/jakesterns/agent-skills/v0.1.0/skills/code-quality/code-review/skill.md
+```
+
+### 2. Use a Skill
+
+Each skill lives at `skills/<category>/<skill-name>/skill.md`. Load the file and follow its instructions. If your provider has a specific adaptation, also load the corresponding file from `providers/` inside the skill directory.
+
+Example — code review with Claude Code:
+
+1. Load `skills/code-quality/code-review/skill.md` (base skill)
+2. Load `skills/code-quality/code-review/providers/claude-code.md` (Claude Code adaptation)
+3. Apply to your target diff or files
+
+### 3. Discover Skills Programmatically
+
+The `skills.json` manifest provides a machine-readable registry:
+
+```bash
+# List all skills
+cat .agent-skills/skills.json | jq '.skills[].name'
+
+# Find skills by tag
+cat .agent-skills/skills.json | jq '.skills[] | select(.tags[] == "review")'
+
+# Find skills supporting a specific provider
+cat .agent-skills/skills.json | jq '.skills[] | select(.providers[] == "claude-code")'
+```
+
+## Skill Format
+
+Every `skill.md` includes YAML frontmatter for metadata and structured markdown for instructions:
+
+```yaml
+---
+name: skill-name
+display_name: Skill Name
+description: What the skill does.
+category: category-name
+version: 1.0.0
+tags: [tag1, tag2]
+providers: [claude-code, codex, copilot, openclaw, hermes-agent]
+author: agent-skills contributors
+---
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full schema and conventions.
+
+## Marketplace Integration
+
+Install skills from [SkillsMP](https://skillsmp.com) and other GitHub-hosted skill repositories using the built-in CLI:
+
+```bash
+# Search the marketplace
+./scripts/install-skill.sh search "docker optimization"
+./scripts/install-skill.sh search --ai "skill for optimizing multi-stage Docker builds"
+
+# Install with security scanning, format translation, and provider linking
+./scripts/install-skill.sh install 3 --category=devops
+
+# Install directly from GitHub
+./scripts/install-skill.sh install \
+  --github https://github.com/user/repo/tree/main/skills/my-skill \
+  --category=devops --ref=v1.0.0
+
+# Manage installed skills
+./scripts/install-skill.sh list --marketplace
+./scripts/install-skill.sh update --all
+./scripts/install-skill.sh uninstall my-skill
+```
+
+Every installation passes through a **6-stage pipeline**: search → fetch → security scan → transform → install → link providers. The security scanner validates frontmatter, checks for data exfiltration patterns, inspects scripts, and verifies GitHub provenance before any files enter the repo.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for full marketplace CLI documentation.
+
+## Versioning
+
+This project uses **two layers of versioning**:
+
+1. **Git tags** for repo-level releases (`v0.1.0`, `v1.0.0`) following [Semantic Versioning](https://semver.org/)
+2. **Per-skill versions** in frontmatter for individual skill evolution
+
+Pin your projects to a tagged release to ensure stability. See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on adding skills, categories, provider adaptations, and reference documents.
 
 ## License
 
-MIT
+[MIT](LICENSE)
