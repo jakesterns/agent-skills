@@ -1,0 +1,14 @@
+# Skillfile state cache (per-machine, tracks failed installs)
+.skillfile-state.json
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor swap files
+*.swp
+*.swo
+*~
+
+# Temporary staging
+/tmp/agent-skills-staging/

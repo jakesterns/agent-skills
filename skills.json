@@ -34,11 +34,14 @@
       "display_name": "Code Review",
       "description": "Reviews code changes for quality, correctness, style, and potential issues.",
       "category": "code-quality",
+      "subcategory": null,
       "path": "skills/code-quality/code-review/skill.md",
+      "install_path": "skills/code-quality/code-review/",
       "version": "1.0.0",
       "tags": ["review", "quality", "style", "correctness", "best-practices"],
       "providers": ["claude-code", "codex", "copilot", "openclaw", "hermes-agent"],
       "provider_adaptations": ["claude-code"]
     }
-  ]
+  ],
+  "references": []
 }

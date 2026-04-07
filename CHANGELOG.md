@@ -35,3 +35,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Auto-detects `name@marketplace` format
   - Resolves plugin sources via SkillsMP API, then routes through the full security pipeline
   - Extracts skills from Claude Code plugin directory structures
+- Skillfile declarative skill management
+  - `Skillfile` at repo root tracks all external skills for version control
+  - `Skillfile.lock` pins exact commit SHAs for reproducible environments
+  - `restore` command installs all skills from Skillfile on new machines
+  - `restore --locked` reproduces exact pinned versions
+  - `lock` command generates/updates Skillfile.lock from current state
+  - `status` command diffs Skillfile against installed skills
+  - Auto-records to Skillfile on install; auto-removes on uninstall
+- Skillfile v2 — mass install with auto-categorization
+  - Skillfile now supports both skills AND reference markdown documents
+    via the `reference:` line prefix
+  - Auto-categorization engine scans skill content (tags, name, description,
+    body) and places skills in nested subdirectories
+    (e.g., `skills/code-quality/code-review/typescript/`)
+  - `scripts/categorization-rules.json` — versioned, deterministic rules
+    database with weighted keyword scoring
+  - `scripts/lib/categorize.sh` — scoring algorithm with explainable decisions
+  - `scripts/lib/references.sh` — full reference installation pipeline
+    (fetch, scan, install, register) with sha256 provenance
+  - New install flags: `--subcategory`, `--no-auto-subcategory`, `--explain-category`
+  - New commands: `install-reference`, `uninstall-reference`
+  - New restore flag: `--retry-failed`
+  - Status renderer with `[OK]` / `[PEND]` / `[FAIL]` / `[DRIFT]` markers
+  - `.skillfile-state.json` — per-machine failure cache (gitignored)
+  - `Skillfile.lock` v2 format with type prefix and `subcategory` + `install_path` columns
+  - Backwards compatible: v1 lockfiles and flat installs continue to work
+  - `skills.json` schema gains `subcategory`, `install_path` per skill;
+    new top-level `references[]` array
+- `.gitignore` for state file and OS junk

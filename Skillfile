@@ -1,0 +1,76 @@
+# Skillfile — Declarative manifest of skills and references
+#
+# This file tracks all marketplace and external skills + references in this repo.
+# Run `./scripts/install-skill.sh restore` to install everything listed here.
+# Run `./scripts/install-skill.sh status` to see what's installed vs pending.
+# Run `./scripts/install-skill.sh lock` to generate/update Skillfile.lock.
+#
+# ============================================================
+# FORMAT
+# ============================================================
+#
+# Skills (default — type prefix optional):
+#   <source> | --category=<cat> [--subcategory=<sub>] [--providers=<list>] [--ref=<tag>] [--no-auto-subcategory]
+#
+# References (require "reference:" prefix):
+#   reference: <source> | --topic=<topic> [--subtopic=<sub>] [--name=<file>] [--ref=<tag>]
+#
+# SOURCE FORMATS (skills):
+#   name@marketplace              SkillsMP or Claude Code plugin identifier
+#   https://github.com/...        Direct GitHub URL to a skill directory
+#   claude plugin install ...     Pasted Claude Code plugin command
+#
+# SOURCE FORMATS (references):
+#   https://raw.githubusercontent.com/.../doc.md   Direct raw markdown URL
+#   https://github.com/.../tree/main/docs          GitHub tree path (sparse checkout)
+#
+# AUTO-CATEGORIZATION:
+#   By default, skills are scanned and placed in a subcategory based on
+#   keyword matches in tags, name, description, and content. Override with
+#   --subcategory=X or disable entirely with --no-auto-subcategory.
+#
+#   Run `install --explain-category` to see the score table for any source.
+#
+# Lines starting with # are comments. Empty lines are ignored.
+# Skills and references are processed in order. Already-installed entries
+# are skipped automatically on re-runs.
+#
+# ============================================================
+# EXAMPLES
+# ============================================================
+#
+#   docker-optimize@skillsmp                                       | --category=devops --ref=v1.2.0
+#   https://github.com/user/py-review                              | --category=code-quality
+#   claude plugin install auth-review@security-plugins             | --category=security --create-category
+#   reference: https://raw.githubusercontent.com/acme/styles/main/ts.md | --topic=coding-standards --subtopic=typescript
+#
+
+# ============================================================
+# Code Quality
+# ============================================================
+
+# (code-review is a local skill — no external source needed)
+
+# ============================================================
+# Git Workflow
+# ============================================================
+
+# ============================================================
+# Testing
+# ============================================================
+
+# ============================================================
+# Documentation
+# ============================================================
+
+# ============================================================
+# DevOps
+# ============================================================
+
+# ============================================================
+# References
+# ============================================================
+
+# ============================================================
+# Add new entries below, organized by category
+# ============================================================

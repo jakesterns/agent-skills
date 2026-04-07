@@ -17,6 +17,7 @@ install_skill() {
   local source_ref="${4:-}"
   local source_path="${5:-}"
   local marketplace="${6:-}"
+  local subcategory="${7:-}"
 
   header "Installing Skill"
 
@@ -34,12 +35,19 @@ install_skill() {
     return 1
   fi
 
-  step "Installing skill: $name → skills/$category/$name/"
+  # --- Build install path (with optional subcategory nesting) ---
+  local relative_install_path
+  if [[ -n "$subcategory" ]]; then
+    relative_install_path="skills/$category/$name/$subcategory"
+    step "Installing skill: $name → $relative_install_path/ (auto-categorized)"
+  else
+    relative_install_path="skills/$category/$name"
+    step "Installing skill: $name → $relative_install_path/"
+  fi
 
   # --- Validate category exists or create it ---
   local category_dir="$REPO_ROOT/skills/$category"
   if [[ ! -d "$category_dir" ]]; then
-    # Check if category is in the manifest
     local category_exists
     category_exists=$(jq -r --arg c "$category" '.categories[] | select(.name == $c) | .name' "$MANIFEST" 2>/dev/null || echo "")
     if [[ -z "$category_exists" ]]; then
@@ -51,10 +59,20 @@ install_skill() {
   fi
 
   # --- Create skill directory ---
-  local skill_dir="$category_dir/$name"
+  local skill_dir="$REPO_ROOT/$relative_install_path"
   if [[ -d "$skill_dir" ]]; then
-    error "Skill directory already exists: skills/$category/$name/"
+    error "Skill directory already exists: $relative_install_path/"
     echo "       Use 'update' command to update an existing skill, or 'uninstall' first."
+    return 1
+  fi
+
+  # Uniqueness check by (category, subcategory, name) tuple
+  local existing
+  existing=$(jq -r --arg n "$name" --arg c "$category" --arg s "$subcategory" \
+    '.skills[] | select(.name == $n and .category == $c and ((.subcategory // "") == $s)) | .name' \
+    "$MANIFEST" 2>/dev/null || echo "")
+  if [[ -n "$existing" ]]; then
+    error "Skill already registered: $name in $category${subcategory:+/$subcategory}"
     return 1
   fi
 
@@ -63,17 +81,14 @@ install_skill() {
   # --- Copy files ---
   step "Copying skill files..."
 
-  # Copy skill.md (the transformed version)
   cp "$staged_dir/skill.md" "$skill_dir/skill.md"
   info "Placed skill.md"
 
-  # Copy SKILL.md if it exists (preserve original for reference)
   if [[ -f "$staged_dir/SKILL.md" ]]; then
     cp "$staged_dir/SKILL.md" "$skill_dir/SKILL.md.original"
     info "Preserved original SKILL.md as SKILL.md.original"
   fi
 
-  # Copy supporting directories if they exist
   for subdir in scripts references assets; do
     if [[ -d "$staged_dir/$subdir" ]]; then
       cp -r "$staged_dir/$subdir" "$skill_dir/$subdir"
@@ -85,9 +100,9 @@ install_skill() {
 
   # --- Register in skills.json ---
   step "Registering in skills.json..."
-  _register_skill "$name" "$category" "$skill_file" "$source_repo" "$source_ref" "$source_path" "$marketplace"
+  _register_skill "$name" "$category" "$skill_file" "$source_repo" "$source_ref" "$source_path" "$marketplace" "$subcategory" "$relative_install_path"
 
-  info "Skill installed: skills/$category/$name/"
+  info "Skill installed: $relative_install_path/"
   return 0
 }
 
@@ -100,6 +115,8 @@ _register_skill() {
   local source_ref="$5"
   local source_path="$6"
   local marketplace="$7"
+  local subcategory="${8:-}"
+  local relative_install_path="${9:-}"
 
   # Extract fields from the skill.md frontmatter
   local display_name description version tags_raw providers_raw
@@ -121,8 +138,18 @@ _register_skill() {
     providers_json=$(echo "$providers_raw" | jq -R -s 'split("\n") | map(select(length > 0) | gsub("^\\s+|\\s+$"; ""))')
   fi
 
+  # Build paths
+  if [[ -z "$relative_install_path" ]]; then
+    if [[ -n "$subcategory" ]]; then
+      relative_install_path="skills/$category/$name/$subcategory"
+    else
+      relative_install_path="skills/$category/$name"
+    fi
+  fi
+  local skill_path="$relative_install_path/skill.md"
+  local install_path_dir="$relative_install_path/"
+
   # Build the skill entry
-  local skill_path="skills/$category/$name/skill.md"
   local entry
 
   if [[ -n "$source_repo" ]]; then
@@ -132,7 +159,9 @@ _register_skill() {
       --arg display_name "$display_name" \
       --arg description "$description" \
       --arg category "$category" \
+      --arg subcategory "$subcategory" \
       --arg path "$skill_path" \
+      --arg install_path "$install_path_dir" \
       --arg version "$version" \
       --argjson tags "$tags_json" \
       --argjson providers "$providers_json" \
@@ -146,7 +175,9 @@ _register_skill() {
         display_name: $display_name,
         description: $description,
         category: $category,
+        subcategory: (if $subcategory == "" then null else $subcategory end),
         path: $path,
+        install_path: $install_path,
         version: $version,
         tags: $tags,
         providers: $providers,
@@ -167,7 +198,9 @@ _register_skill() {
       --arg display_name "$display_name" \
       --arg description "$description" \
       --arg category "$category" \
+      --arg subcategory "$subcategory" \
       --arg path "$skill_path" \
+      --arg install_path "$install_path_dir" \
       --arg version "$version" \
       --argjson tags "$tags_json" \
       --argjson providers "$providers_json" \
@@ -176,7 +209,9 @@ _register_skill() {
         display_name: $display_name,
         description: $description,
         category: $category,
+        subcategory: (if $subcategory == "" then null else $subcategory end),
         path: $path,
+        install_path: $install_path,
         version: $version,
         tags: $tags,
         providers: $providers,
@@ -228,8 +263,9 @@ uninstall_skill() {
 
   header "Uninstalling Skill"
 
-  # Find the skill in the manifest
-  local skill_path
+  # Find the skill in the manifest — prefer install_path if present
+  local install_path skill_path
+  install_path=$(jq -r --arg n "$name" '.skills[] | select(.name == $n) | .install_path // ""' "$MANIFEST" 2>/dev/null || echo "")
   skill_path=$(jq -r --arg n "$name" '.skills[] | select(.name == $n) | .path' "$MANIFEST" 2>/dev/null || echo "")
 
   if [[ -z "$skill_path" ]]; then
@@ -237,9 +273,14 @@ uninstall_skill() {
     return 1
   fi
 
-  local skill_dir="$REPO_ROOT/$(dirname "$skill_path")"
+  local skill_dir
+  if [[ -n "$install_path" && "$install_path" != "null" ]]; then
+    skill_dir="$REPO_ROOT/${install_path%/}"
+  else
+    skill_dir="$REPO_ROOT/$(dirname "$skill_path")"
+  fi
 
-  step "Removing skill directory: $(dirname "$skill_path")/"
+  step "Removing skill directory: ${skill_dir#$REPO_ROOT/}/"
 
   # Remove the skill directory
   if [[ -d "$skill_dir" ]]; then

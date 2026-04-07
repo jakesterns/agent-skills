@@ -1,0 +1,366 @@
+{
+  "$schema": "./categorization-rules.schema.json",
+  "version": "1.0.0",
+  "scoring": {
+    "weight_tags": 5,
+    "weight_name": 3,
+    "weight_desc": 2,
+    "weight_content": 1,
+    "min_winning_score": 1,
+    "min_margin": 2
+  },
+  "categories": {
+    "code-quality": {
+      "subcategories": {
+        "typescript": {
+          "tags": ["typescript", "ts", "tsx", "type-safe"],
+          "name": ["typescript", "ts"],
+          "desc": ["typescript", "type-safe", "tsx"],
+          "content": ["import type", "interface ", "tsconfig", ": string", ": number", "type "]
+        },
+        "javascript": {
+          "tags": ["javascript", "js", "node", "nodejs"],
+          "name": ["javascript", "js", "node"],
+          "desc": ["javascript", "node.js", "ecmascript"],
+          "content": ["const ", "require(", "module.exports", "=> {"]
+        },
+        "python": {
+          "tags": ["python", "py", "django", "flask", "fastapi"],
+          "name": ["python", "py", "django", "flask"],
+          "desc": ["python", "pythonic", "django", "flask", "fastapi"],
+          "content": ["def ", "import ", "from ", "self.", "pip install", "__init__"]
+        },
+        "react": {
+          "tags": ["react", "jsx", "nextjs", "next.js"],
+          "name": ["react", "jsx", "tsx", "next"],
+          "desc": ["react", "jsx", "next.js", "component"],
+          "content": ["useState", "useEffect", "useContext", "<jsx", "React."]
+        },
+        "vue": {
+          "tags": ["vue", "vuejs", "nuxt"],
+          "name": ["vue", "nuxt"],
+          "desc": ["vue", "nuxt"],
+          "content": ["<template>", "v-if", "v-for", "Vue."]
+        },
+        "rust": {
+          "tags": ["rust", "rs", "cargo"],
+          "name": ["rust"],
+          "desc": ["rust", "cargo"],
+          "content": ["fn ", "impl ", "cargo ", "use ", "let mut", "Result<"]
+        },
+        "go": {
+          "tags": ["go", "golang"],
+          "name": ["go", "golang"],
+          "desc": ["go", "golang"],
+          "content": ["package main", "func (", "go func", "interface{}", "import \""]
+        },
+        "java": {
+          "tags": ["java", "spring", "kotlin"],
+          "name": ["java", "spring"],
+          "desc": ["java", "spring boot"],
+          "content": ["public class", "private void", "@Override", "import java"]
+        },
+        "csharp": {
+          "tags": ["csharp", "c#", "dotnet", ".net"],
+          "name": ["csharp", "dotnet"],
+          "desc": ["c#", "csharp", ".net", "dotnet"],
+          "content": ["public class", "namespace ", "using System", "[HttpGet]"]
+        },
+        "sql": {
+          "tags": ["sql", "postgres", "mysql", "sqlite"],
+          "name": ["sql", "query", "postgres"],
+          "desc": ["sql", "database", "query"],
+          "content": ["SELECT ", "INSERT INTO", "CREATE TABLE", "WHERE "]
+        }
+      }
+    },
+    "git-workflow": {
+      "subcategories": {
+        "commits": {
+          "tags": ["commit", "conventional-commits"],
+          "name": ["commit"],
+          "desc": ["commit message", "conventional commit"],
+          "content": ["git commit", "feat:", "fix:", "chore:"]
+        },
+        "pull-requests": {
+          "tags": ["pr", "pull-request", "review"],
+          "name": ["pr", "pull-request", "review"],
+          "desc": ["pull request", "code review"],
+          "content": ["gh pr", "git diff", "merge"]
+        },
+        "branching": {
+          "tags": ["branch", "gitflow", "trunk"],
+          "name": ["branch", "gitflow"],
+          "desc": ["branching", "branch strategy"],
+          "content": ["git branch", "git checkout", "git merge"]
+        },
+        "release": {
+          "tags": ["release", "tag", "changelog", "version"],
+          "name": ["release", "tag", "changelog"],
+          "desc": ["release", "tag", "version bump"],
+          "content": ["git tag", "CHANGELOG", "semver"]
+        }
+      }
+    },
+    "testing": {
+      "subcategories": {
+        "unit": {
+          "tags": ["unit", "unit-test", "jest", "vitest", "pytest"],
+          "name": ["unit"],
+          "desc": ["unit test", "unit testing"],
+          "content": ["describe(", "test(", "it(", "expect(", "assert "]
+        },
+        "integration": {
+          "tags": ["integration", "integration-test"],
+          "name": ["integration"],
+          "desc": ["integration test", "integration testing"],
+          "content": ["testcontainer", "supertest", "real database"]
+        },
+        "e2e": {
+          "tags": ["e2e", "end-to-end", "playwright", "cypress", "selenium"],
+          "name": ["e2e", "playwright", "cypress"],
+          "desc": ["end-to-end", "e2e", "browser test"],
+          "content": ["page.goto", "cy.visit", "playwright", "cypress"]
+        },
+        "coverage": {
+          "tags": ["coverage", "code-coverage"],
+          "name": ["coverage"],
+          "desc": ["test coverage", "code coverage"],
+          "content": ["coverage", "lcov", "istanbul", "nyc"]
+        },
+        "mocks": {
+          "tags": ["mock", "stub", "fixture", "factory"],
+          "name": ["mock", "stub", "fixture"],
+          "desc": ["mock", "stub", "test fixture"],
+          "content": ["jest.mock", "sinon", "MagicMock", "factory_boy"]
+        }
+      }
+    },
+    "documentation": {
+      "subcategories": {
+        "api": {
+          "tags": ["api", "openapi", "swagger", "rest"],
+          "name": ["api", "openapi", "swagger"],
+          "desc": ["api documentation", "openapi", "swagger"],
+          "content": ["openapi:", "swagger:", "/api/", "endpoint"]
+        },
+        "docstrings": {
+          "tags": ["docstring", "jsdoc", "tsdoc"],
+          "name": ["docstring", "jsdoc"],
+          "desc": ["docstring", "jsdoc", "inline documentation"],
+          "content": ["/**", "@param", "@returns", "\"\"\""]
+        },
+        "readme": {
+          "tags": ["readme"],
+          "name": ["readme"],
+          "desc": ["readme", "project documentation"],
+          "content": ["# ", "## Installation", "## Usage"]
+        },
+        "architecture": {
+          "tags": ["architecture", "adr", "design-doc"],
+          "name": ["architecture", "adr"],
+          "desc": ["architecture", "design document", "adr"],
+          "content": ["## Decision", "## Context", "## Consequences"]
+        }
+      }
+    },
+    "devops": {
+      "subcategories": {
+        "docker": {
+          "tags": ["docker", "container", "containerization"],
+          "name": ["docker", "container", "dockerfile"],
+          "desc": ["docker", "container", "dockerfile"],
+          "content": ["FROM ", "RUN ", "COPY ", "WORKDIR", "dockerfile"]
+        },
+        "kubernetes": {
+          "tags": ["kubernetes", "k8s", "helm"],
+          "name": ["kubernetes", "k8s", "helm"],
+          "desc": ["kubernetes", "k8s", "helm chart"],
+          "content": ["apiVersion:", "kind: Deployment", "kind: Service", "metadata:"]
+        },
+        "ci": {
+          "tags": ["ci", "cd", "github-actions", "gitlab-ci", "circleci"],
+          "name": ["ci", "cd", "github-actions", "actions", "pipeline"],
+          "desc": ["continuous integration", "ci/cd", "github actions"],
+          "content": ["jobs:", "runs-on:", "uses:", "steps:"]
+        },
+        "terraform": {
+          "tags": ["terraform", "iac", "infrastructure-as-code"],
+          "name": ["terraform", "iac"],
+          "desc": ["terraform", "infrastructure as code"],
+          "content": ["resource \"", "provider \"", "terraform {", "variable \""]
+        },
+        "deploy": {
+          "tags": ["deploy", "deployment", "vercel", "aws", "railway"],
+          "name": ["deploy", "deployment", "vercel"],
+          "desc": ["deployment", "deploy"],
+          "content": ["vercel.json", "aws ", "deploy"]
+        }
+      }
+    },
+    "security": {
+      "subcategories": {
+        "secrets": {
+          "tags": ["secrets", "credentials", "vault"],
+          "name": ["secrets", "credentials", "vault"],
+          "desc": ["secrets management", "credentials"],
+          "content": [".env", "vault", "secret", "credential"]
+        },
+        "auth": {
+          "tags": ["auth", "authentication", "jwt", "oauth"],
+          "name": ["auth", "jwt", "oauth"],
+          "desc": ["authentication", "authorization", "jwt", "oauth"],
+          "content": ["jwt", "oauth", "bearer", "authorization"]
+        },
+        "vulnerabilities": {
+          "tags": ["vulnerability", "owasp", "cve"],
+          "name": ["vuln", "owasp", "cve"],
+          "desc": ["vulnerability", "owasp", "cve"],
+          "content": ["owasp", "vulnerability", "cve-"]
+        },
+        "scanning": {
+          "tags": ["scan", "audit", "secrets-scan"],
+          "name": ["scan", "audit"],
+          "desc": ["scan", "audit"],
+          "content": ["truffleHog", "gitleaks", "audit"]
+        }
+      }
+    },
+    "frontend": {
+      "subcategories": {
+        "react": {
+          "tags": ["react", "jsx", "nextjs"],
+          "name": ["react", "jsx", "next"],
+          "content": ["useState", "useEffect", "React."]
+        },
+        "vue": {
+          "tags": ["vue", "nuxt"],
+          "name": ["vue", "nuxt"],
+          "content": ["<template>", "v-if", "Vue."]
+        },
+        "svelte": {
+          "tags": ["svelte", "sveltekit"],
+          "name": ["svelte"],
+          "content": ["$:", "<script>", "svelte"]
+        },
+        "electron": {
+          "tags": ["electron", "desktop"],
+          "name": ["electron"],
+          "desc": ["electron", "desktop app"],
+          "content": ["BrowserWindow", "ipcMain", "ipcRenderer"]
+        },
+        "css": {
+          "tags": ["css", "tailwind", "sass"],
+          "name": ["css", "tailwind", "sass"],
+          "content": ["@apply", "tailwind", "css"]
+        }
+      }
+    },
+    "api": {
+      "subcategories": {
+        "rest": {
+          "tags": ["rest", "restful", "http"],
+          "name": ["rest"],
+          "desc": ["rest api", "restful"],
+          "content": ["GET /", "POST /", "PUT /", "DELETE /"]
+        },
+        "graphql": {
+          "tags": ["graphql", "apollo"],
+          "name": ["graphql"],
+          "desc": ["graphql"],
+          "content": ["query {", "mutation {", "type Query", "@graphql"]
+        },
+        "websocket": {
+          "tags": ["websocket", "ws", "socket.io"],
+          "name": ["websocket", "ws", "socket"],
+          "desc": ["websocket", "real-time"],
+          "content": ["WebSocket", "socket.io", "ws.send", "onmessage"]
+        },
+        "grpc": {
+          "tags": ["grpc", "protobuf"],
+          "name": ["grpc"],
+          "desc": ["grpc", "protobuf"],
+          "content": [".proto", "grpc", "protoc"]
+        }
+      }
+    },
+    "database": {
+      "subcategories": {
+        "postgres": {
+          "tags": ["postgres", "postgresql", "pg"],
+          "name": ["postgres", "pg"],
+          "content": ["SELECT ", "psql", "pg_"]
+        },
+        "mysql": {
+          "tags": ["mysql", "mariadb"],
+          "name": ["mysql"],
+          "content": ["mysql", "mariadb"]
+        },
+        "mongodb": {
+          "tags": ["mongo", "mongodb"],
+          "name": ["mongo"],
+          "content": ["mongoose", "ObjectId", "db.collection"]
+        },
+        "redis": {
+          "tags": ["redis", "cache"],
+          "name": ["redis"],
+          "content": ["redis", "SETEX", "GET key"]
+        },
+        "migrations": {
+          "tags": ["migration", "schema"],
+          "name": ["migration", "migrate"],
+          "desc": ["database migration", "schema migration"],
+          "content": ["CREATE TABLE", "ALTER TABLE", "migrate"]
+        }
+      }
+    }
+  },
+  "topics": {
+    "coding-standards": {
+      "subtopics": {
+        "typescript": {
+          "tags": ["typescript", "ts"],
+          "name": ["typescript", "ts"],
+          "content": ["interface ", "type ", "tsconfig"]
+        },
+        "python": {
+          "tags": ["python", "py", "pep8"],
+          "name": ["python", "py"],
+          "content": ["def ", "PEP", "pythonic"]
+        },
+        "go": {
+          "tags": ["go", "golang"],
+          "name": ["go", "golang"],
+          "content": ["go fmt", "package main"]
+        },
+        "rust": {
+          "tags": ["rust"],
+          "name": ["rust"],
+          "content": ["fn ", "cargo "]
+        }
+      }
+    },
+    "testing-patterns": {
+      "subtopics": {
+        "unit": { "tags": ["unit"], "name": ["unit"], "content": ["describe(", "it(", "expect("] },
+        "integration": { "tags": ["integration"], "name": ["integration"], "content": ["testcontainer"] },
+        "e2e": { "tags": ["e2e", "end-to-end"], "name": ["e2e"], "content": ["playwright", "cypress"] }
+      }
+    },
+    "architecture": {
+      "subtopics": {
+        "rest-api": { "tags": ["rest", "api"], "name": ["rest", "api"] },
+        "websockets": { "tags": ["websocket"], "name": ["websocket"] },
+        "monorepo": { "tags": ["monorepo"], "name": ["monorepo"] },
+        "microservices": { "tags": ["microservice"], "name": ["microservice"] }
+      }
+    },
+    "security": {
+      "subtopics": {
+        "secrets": { "tags": ["secrets", "credentials"], "name": ["secrets"] },
+        "owasp": { "tags": ["owasp"], "name": ["owasp"] },
+        "auth": { "tags": ["auth", "jwt", "oauth"], "name": ["auth"] }
+      }
+    }
+  }
+}

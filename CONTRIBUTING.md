@@ -225,6 +225,97 @@ Marketplace-installed skills include a `source` block in `skills.json` for track
 
 See `./scripts/install-skill.sh help` for the full CLI reference.
 
+### Skillfile — Declarative Skill Management
+
+The `Skillfile` at the repo root is a version-controlled manifest of all external skills **and** references. It works like a `package.json` for an agent skill set — anyone who clones the repo can reproduce the exact environment with one command.
+
+**How it works:**
+
+1. When you install a skill or reference, it's automatically recorded in the Skillfile
+2. Commit the Skillfile to track your skill set in version control
+3. On a new machine or for a teammate, run `restore` to install everything
+4. Already-installed entries are detected and skipped on re-runs
+5. Failed entries are tracked in `.skillfile-state.json` and shown as `[FAIL]` in status
+
+```bash
+# Show all entries with status markers
+./scripts/install-skill.sh status
+
+# Install everything pending
+./scripts/install-skill.sh restore
+
+# Retry previously failed entries
+./scripts/install-skill.sh restore --retry-failed
+
+# Preview without installing
+./scripts/install-skill.sh restore --dry-run
+
+# Pin exact versions (commit SHAs) to Skillfile.lock
+./scripts/install-skill.sh lock
+
+# Reproduce exact versions on another machine
+./scripts/install-skill.sh restore --locked
+```
+
+**Skillfile format** — one entry per line:
+
+```bash
+# Skills (default — type prefix optional)
+# source | --category=<cat> [--subcategory=<sub>] [--providers=<list>] [--ref=<tag>]
+docker-optimize@skillsmp | --category=devops --ref=v1.2.0
+https://github.com/user/py-review | --category=code-quality
+react-component@skillsmp | --category=frontend --subcategory=react
+
+# References (require "reference:" prefix)
+# reference: source | --topic=<topic> [--subtopic=<sub>] [--name=<file>]
+reference: https://raw.githubusercontent.com/acme/styles/main/ts.md | --topic=coding-standards --subtopic=typescript
+```
+
+### Status Markers
+
+Running `status` shows each entry with a marker:
+
+- **`[OK]`** — Registered in `skills.json` AND files exist on disk
+- **`[PEND]`** — Listed in Skillfile but not yet installed
+- **`[FAIL]`** — Previous restore attempt failed (see `.skillfile-state.json`)
+- **`[DRIFT]`** — Registered but install path is missing from disk
+
+### Auto-Categorization
+
+Skills are automatically placed in nested subdirectories based on keyword scoring:
+
+```bash
+# Default behavior — scans content and picks the best subcategory
+./scripts/install-skill.sh install <url> --category=code-quality
+
+# See the score table for any source
+./scripts/install-skill.sh install <url> --category=code-quality --explain-category
+
+# Override with explicit subcategory
+./scripts/install-skill.sh install <url> --category=code-quality --subcategory=rust
+
+# Opt out — install flat at the category root
+./scripts/install-skill.sh install <url> --category=code-quality --no-auto-subcategory
+```
+
+The scoring algorithm is **deterministic and explainable** — no LLM calls. It scores each subcategory by counting keyword matches in the skill's frontmatter tags (weight 5), name (weight 3), description (weight 2), and body (weight 1). The top-scoring subcategory wins if it beats the second by at least 2 points; otherwise the install is flat.
+
+Edit [scripts/categorization-rules.json](../scripts/categorization-rules.json) to add new subcategories or refine keywords. The rules file is versioned and diffable.
+
+### Skillfile.lock
+
+`Skillfile.lock` pins exact commit SHAs for reproducibility:
+
+```text
+# LOCK_VERSION: 2
+# FORMAT (skill):     skill     | name | source_repo | ref | sha | scan | date | category | subcategory | install_path
+# FORMAT (reference): reference | name | source_url  | ref | sha | -    | date | topic    | subtopic    | install_path
+
+skill | code-review | local | - | - | - | - | code-quality | - | skills/code-quality/code-review/
+```
+
+Always regenerate the lock file (`lock`) before tagging a release.
+
 ### Claude Code Plugin Marketplace
 
 This repo is also a native Claude Code plugin marketplace. After adding or modifying skills, run:

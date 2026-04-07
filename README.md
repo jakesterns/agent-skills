@@ -160,6 +160,72 @@ To keep the plugin marketplace in sync after adding new skills, run:
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for full marketplace CLI documentation.
 
+## Skillfile — Reproducible Skill Sets
+
+The `Skillfile` tracks all external skills **and** reference documents declaratively. Commit it to version control so anyone cloning the repo can reproduce the same environment with one command.
+
+### What it does
+
+- **Mass install**: One file lists every skill and reference your project depends on
+- **Smart status**: `[OK]` / `[PEND]` / `[FAIL]` / `[DRIFT]` markers show installation state at a glance
+- **Auto-categorization**: Skills are scanned and placed in nested subdirectories based on their content (e.g., `code-quality/code-review/typescript/` vs `.../python/`)
+- **Path mapping**: Every entry tracks exactly where it was installed
+- **Idempotent restore**: Re-running `restore` skips already-installed entries
+
+```bash
+# Check what's declared vs installed
+./scripts/install-skill.sh status
+
+# Install everything from Skillfile
+./scripts/install-skill.sh restore
+
+# Retry previously failed entries
+./scripts/install-skill.sh restore --retry-failed
+
+# Pin exact versions to Skillfile.lock
+./scripts/install-skill.sh lock
+
+# Reproduce exact versions on another machine
+./scripts/install-skill.sh restore --locked
+```
+
+### Auto-categorization
+
+Skills are automatically placed in subcategories based on keyword matching against their tags, name, description, and content:
+
+```bash
+# Auto-categorize (default behavior)
+./scripts/install-skill.sh install <url> --category=code-quality
+# → installs to skills/code-quality/<name>/typescript/  (if it scores high on typescript)
+
+# See the score table without installing
+./scripts/install-skill.sh install <url> --category=code-quality --explain-category
+
+# Override with explicit subcategory
+./scripts/install-skill.sh install <url> --category=code-quality --subcategory=rust
+
+# Disable auto-categorization (install flat)
+./scripts/install-skill.sh install <url> --category=code-quality --no-auto-subcategory
+```
+
+The categorization rules live in [scripts/categorization-rules.json](scripts/categorization-rules.json) — fully versioned and editable.
+
+### References
+
+Reference markdown documents (style guides, standards, specs) install through a parallel pipeline:
+
+```bash
+# Install a reference
+./scripts/install-skill.sh install-reference \
+  https://raw.githubusercontent.com/acme/styleguide/main/ts.md \
+  --topic=coding-standards --subtopic=typescript
+
+# In the Skillfile, references use the "reference:" prefix
+# reference: https://... | --topic=coding-standards --subtopic=typescript
+```
+
+Skills and references are auto-recorded in the Skillfile on install. See [CONTRIBUTING.md](CONTRIBUTING.md#skillfile--declarative-skill-management) for the full format spec.
+
 ## Versioning
 
 This project uses **two layers of versioning**:

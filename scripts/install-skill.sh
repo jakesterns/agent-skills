@@ -44,6 +44,9 @@ source "$SCRIPTS_DIR/lib/scan.sh"
 source "$SCRIPTS_DIR/lib/transform.sh"
 source "$SCRIPTS_DIR/lib/install.sh"
 source "$SCRIPTS_DIR/lib/link-providers.sh"
+source "$SCRIPTS_DIR/lib/categorize.sh"
+source "$SCRIPTS_DIR/lib/references.sh"
+source "$SCRIPTS_DIR/lib/skillfile.sh"
 
 # ============================================================
 # CLI Command Handlers
@@ -126,6 +129,10 @@ cmd_install() {
   local force="false"
   local skip_link=false
   local create_category=false
+  local no_skillfile=false
+  local explicit_subcategory=""
+  local no_auto_subcategory=false
+  local explain_category=false
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -137,6 +144,10 @@ cmd_install() {
       --force)            force="--force"; shift ;;
       --skip-link)        skip_link=true; shift ;;
       --create-category)  create_category=true; shift ;;
+      --no-skillfile)     no_skillfile=true; shift ;;
+      --subcategory=*)    explicit_subcategory="${1#*=}"; shift ;;
+      --no-auto-subcategory) no_auto_subcategory=true; shift ;;
+      --explain-category) explain_category=true; shift ;;
       *)                  target="$1"; shift ;;
     esac
   done
@@ -304,8 +315,25 @@ cmd_install() {
     exit 1
   }
 
+  # === STAGE 4b: Auto-Categorize (if not explicitly set) ===
+  local subcategory=""
+  if [[ -n "$explicit_subcategory" ]]; then
+    subcategory="$explicit_subcategory"
+    info "Using explicit subcategory: $subcategory"
+  elif ! $no_auto_subcategory; then
+    if $explain_category; then
+      explain_categorization "$STAGING_DIR/skill" "$category"
+    fi
+    subcategory=$(categorize_skill "$STAGING_DIR/skill" "$category")
+    if [[ -n "$subcategory" ]]; then
+      info "Auto-categorized as: $category/$subcategory"
+    else
+      info "No subcategory match — installing flat in $category/"
+    fi
+  fi
+
   # === STAGE 5: Install ===
-  install_skill "$STAGING_DIR/skill" "$category" "$repo_url" "$source_ref" "$skill_path" "$marketplace" || {
+  install_skill "$STAGING_DIR/skill" "$category" "$repo_url" "$source_ref" "$skill_path" "$marketplace" "$subcategory" || {
     cleanup_staging
     exit 1
   }
@@ -319,6 +347,36 @@ cmd_install() {
 
   # Cleanup
   cleanup_staging
+
+  # Record to Skillfile (unless --no-skillfile or this is a local plugin)
+  if ! $no_skillfile && [[ -n "$repo_url" ]]; then
+    local skillfile_source=""
+    local skillfile_flags="--category=$category"
+    [[ -n "$providers" ]] && skillfile_flags+=" --providers=$providers"
+    [[ -n "$source_ref" && "$source_ref" != "HEAD" ]] && skillfile_flags+=" --ref=$source_ref"
+    [[ -n "$explicit_subcategory" ]] && skillfile_flags+=" --subcategory=$explicit_subcategory"
+    $no_auto_subcategory && skillfile_flags+=" --no-auto-subcategory"
+    $create_category && skillfile_flags+=" --create-category"
+
+    if [[ -n "$plugin_id" ]]; then
+      skillfile_source="$plugin_id"
+    elif [[ -n "$github_url" ]]; then
+      skillfile_source="$github_url"
+    elif [[ "$target" =~ github\.com ]]; then
+      skillfile_source="$target"
+    elif [[ -n "$target" ]]; then
+      # Search result — record the resolved name@marketplace
+      local installed_name
+      installed_name=$(jq -r '.skills[-1].name' "$MANIFEST" 2>/dev/null || echo "")
+      if [[ -n "$installed_name" ]]; then
+        skillfile_source="${installed_name}@${marketplace:-skillsmp}"
+      fi
+    fi
+
+    if [[ -n "$skillfile_source" ]]; then
+      add_to_skillfile "$skillfile_source" "$skillfile_flags"
+    fi
+  fi
 
   # Final validation
   header "Validation"
@@ -405,6 +463,9 @@ cmd_uninstall() {
 
   uninstall_skill "$name" || exit 1
 
+  # Remove from Skillfile
+  remove_from_skillfile "$name"
+
   # Regenerate indexes
   if [[ -x "$SCRIPTS_DIR/generate-index.sh" ]]; then
     bash "$SCRIPTS_DIR/generate-index.sh" 2>/dev/null || true
@@ -441,6 +502,106 @@ cmd_list() {
   fi
 }
 
+cmd_restore() {
+  load_marketplace_config
+  check_deps
+  restore_skills "$@"
+}
+
+cmd_install_reference() {
+  local source=""
+  local topic=""
+  local subtopic=""
+  local name=""
+  local ref="HEAD"
+  local auto_subtopic=true
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --topic=*)             topic="${1#*=}"; shift ;;
+      --subtopic=*)          subtopic="${1#*=}"; auto_subtopic=false; shift ;;
+      --name=*)              name="${1#*=}"; shift ;;
+      --ref=*)               ref="${1#*=}"; shift ;;
+      --no-auto-subcategory) auto_subtopic=false; shift ;;
+      *)                     source="$1"; shift ;;
+    esac
+  done
+
+  if [[ -z "$source" || -z "$topic" ]]; then
+    error "Usage: $0 install-reference <url> --topic=<topic> [--subtopic=<sub>] [--name=<file>] [--ref=<tag>]"
+    exit 1
+  fi
+
+  load_marketplace_config
+  check_deps
+
+  # Fetch the reference
+  local staged
+  staged=$(fetch_reference "$source" "$ref") || exit 1
+
+  # Scan
+  scan_reference "$staged" || exit 1
+
+  # Auto-categorize if subtopic not given
+  if [[ -z "$subtopic" ]] && $auto_subtopic; then
+    subtopic=$(categorize_reference "$staged" "$topic")
+    if [[ -n "$subtopic" ]]; then
+      info "Auto-categorized as: $topic/$subtopic"
+    fi
+  fi
+
+  # Install
+  install_reference "$staged" "$topic" "$subtopic" "$name" "$source" "$ref" || exit 1
+
+  # Record in Skillfile
+  local skillfile_source="reference: $source"
+  local skillfile_flags="--topic=$topic"
+  [[ -n "$subtopic" ]] && skillfile_flags+=" --subtopic=$subtopic"
+  [[ -n "$name" ]] && skillfile_flags+=" --name=$name"
+  [[ "$ref" != "HEAD" ]] && skillfile_flags+=" --ref=$ref"
+  add_to_skillfile "$skillfile_source" "$skillfile_flags"
+
+  cleanup_staging
+
+  echo ""
+  echo -e "${GREEN}${BOLD}Reference installed!${NC}"
+  echo ""
+}
+
+cmd_uninstall_reference() {
+  local name=""
+  local topic=""
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --topic=*) topic="${1#*=}"; shift ;;
+      *)         name="$1"; shift ;;
+    esac
+  done
+
+  if [[ -z "$name" ]]; then
+    error "Usage: $0 uninstall-reference <name> [--topic=<topic>]"
+    exit 1
+  fi
+
+  load_marketplace_config
+  check_deps
+  uninstall_reference "$name" "$topic" || exit 1
+  remove_from_skillfile "$name"
+}
+
+cmd_lock() {
+  load_marketplace_config
+  check_deps
+  generate_lockfile
+}
+
+cmd_status() {
+  load_marketplace_config
+  check_deps
+  diff_skillfile
+}
+
 cmd_help() {
   cat << 'HELP'
 Agent Skills Marketplace CLI
@@ -450,26 +611,45 @@ USAGE:
   ./scripts/install-skill.sh <command> [options]
 
 COMMANDS:
-  search <query>              Search SkillsMP by keyword
-  search --ai <query>         Search with AI semantic matching
-  scan <github-url>           Security scan without installing
-  install <id> [options]      Install a skill
-  update <name>               Update a marketplace skill to latest
-  update --all                Update all marketplace skills
-  uninstall <name>            Remove an installed skill
-  list                        List all installed skills
-  list --marketplace          List marketplace-installed skills only
-  help                        Show this help message
+  search <query>                   Search SkillsMP by keyword
+  search --ai <query>              Search with AI semantic matching
+  scan <github-url>                Security scan without installing
+  install <id> [options]           Install a skill
+  install-reference <url> [opts]   Install a reference markdown document
+  update <name>                    Update a marketplace skill to latest
+  update --all                     Update all marketplace skills
+  uninstall <name>                 Remove an installed skill
+  uninstall-reference <name>       Remove an installed reference
+  list                             List all installed skills
+  list --marketplace               List marketplace-installed skills only
+  restore                          Install all entries from Skillfile
+  restore --locked                 Install exact versions from Skillfile.lock
+  restore --dry-run                Show what would be installed
+  restore --retry-failed           Retry previously failed entries
+  lock                             Generate/update Skillfile.lock from current state
+  status                           Show Skillfile entries with [OK]/[PEND]/[FAIL]/[DRIFT]
+  help                             Show this help message
 
-INSTALL OPTIONS:
-  --category=<name>           Target category (required)
-  --providers=<a,b,c>         Provider list (default: all configured)
-  --ref=<tag-or-sha>          Git ref to pin (default: HEAD)
-  --github <url>              Install from direct GitHub URL
-  --plugin <name@market>      Install from Claude Code plugin command
-  --force                     Override WARN scan results
-  --skip-link                 Skip provider stub generation
-  --create-category           Allow creating a new category
+INSTALL OPTIONS (skills):
+  --category=<name>                Target category (required)
+  --subcategory=<name>             Explicit subcategory (skips auto-categorization)
+  --no-auto-subcategory            Disable auto-categorization (install flat)
+  --explain-category               Print categorization score table before install
+  --providers=<a,b,c>              Provider list (default: all configured)
+  --ref=<tag-or-sha>               Git ref to pin (default: HEAD)
+  --github <url>                   Install from direct GitHub URL
+  --plugin <name@market>           Install from Claude Code plugin command
+  --force                          Override WARN scan results
+  --skip-link                      Skip provider stub generation
+  --create-category                Allow creating a new category
+  --no-skillfile                   Don't record this install in Skillfile
+
+INSTALL-REFERENCE OPTIONS:
+  --topic=<name>                   Target reference topic (required)
+  --subtopic=<name>                Explicit subtopic (skips auto-categorization)
+  --name=<filename>                Override the destination filename
+  --ref=<tag-or-sha>               Git ref to pin
+  --no-auto-subcategory            Disable auto-categorization for the reference
 
 EXAMPLES:
   # Search for Docker skills
@@ -510,6 +690,58 @@ EXAMPLES:
   # Remove a skill
   ./scripts/install-skill.sh uninstall docker-optimize
 
+  # --- Auto-Categorization ---
+
+  # Auto-categorize a skill (default behavior)
+  ./scripts/install-skill.sh install <url> --category=code-quality
+
+  # See the categorization score table without installing
+  ./scripts/install-skill.sh install <url> --category=code-quality --explain-category
+
+  # Override auto-categorization with explicit subcategory
+  ./scripts/install-skill.sh install <url> --category=code-quality --subcategory=rust
+
+  # Disable auto-categorization (install flat)
+  ./scripts/install-skill.sh install <url> --category=code-quality --no-auto-subcategory
+
+  # --- References ---
+
+  # Install a reference markdown file
+  ./scripts/install-skill.sh install-reference \
+    https://raw.githubusercontent.com/acme/styleguide/main/ts.md \
+    --topic=coding-standards --subtopic=typescript
+
+  # Auto-categorize a reference into a subtopic
+  ./scripts/install-skill.sh install-reference \
+    https://raw.githubusercontent.com/acme/owasp/main/top10.md \
+    --topic=security
+
+  # Remove a reference
+  ./scripts/install-skill.sh uninstall-reference top10.md --topic=security
+
+  # --- Skillfile Management ---
+
+  # Check what needs installing
+  ./scripts/install-skill.sh status
+
+  # Install everything from Skillfile
+  ./scripts/install-skill.sh restore
+
+  # Install exact pinned versions from lock file
+  ./scripts/install-skill.sh restore --locked
+
+  # Preview what restore would do
+  ./scripts/install-skill.sh restore --dry-run
+
+  # Generate lock file from current state
+  ./scripts/install-skill.sh lock
+
+SKILLFILE:
+  The Skillfile at the repo root declares external skills.
+  Each line: source | --category=<cat> [flags]
+  Skills are auto-recorded on install (use --no-skillfile to skip).
+  Run 'lock' to pin exact versions. Run 'restore' on a new machine.
+
 ENVIRONMENT:
   SKILLSMP_API_KEY            Required for search commands
                               Get a key at: https://skillsmp.com/docs/api
@@ -528,13 +760,18 @@ main() {
   shift || true
 
   case "$command" in
-    search)     cmd_search "$@" ;;
-    scan)       cmd_scan "$@" ;;
-    install)    cmd_install "$@" ;;
-    update)     cmd_update "$@" ;;
-    uninstall)  cmd_uninstall "$@" ;;
-    list)       cmd_list "$@" ;;
-    help|--help|-h) cmd_help ;;
+    search)               cmd_search "$@" ;;
+    scan)                 cmd_scan "$@" ;;
+    install)              cmd_install "$@" ;;
+    install-reference)    cmd_install_reference "$@" ;;
+    update)               cmd_update "$@" ;;
+    uninstall)            cmd_uninstall "$@" ;;
+    uninstall-reference)  cmd_uninstall_reference "$@" ;;
+    list)                 cmd_list "$@" ;;
+    restore)              cmd_restore "$@" ;;
+    lock)                 cmd_lock "$@" ;;
+    status)               cmd_status "$@" ;;
+    help|--help|-h)       cmd_help ;;
     *)
       error "Unknown command: $command"
       echo "  Run '$0 help' for usage."
