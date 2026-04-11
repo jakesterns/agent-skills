@@ -22,7 +22,7 @@ export class GoogleEmbeddingProvider implements EmbeddingProvider {
 
   private readonly endpoint: string;
 
-  constructor(private readonly apiKey: string) {
+  constructor(apiKey: string) {
     this.endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:batchEmbedContents?key=${apiKey}`;
   }
 
