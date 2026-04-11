@@ -20,11 +20,10 @@ import * as vscode from 'vscode';
 import { join } from 'node:path';
 import type {
   LibraryPaths,
-  MetaOrchestrator,
   MetaSearchReport,
   RagConfig,
+  AdapterContext,
 } from '@agent-skills/core';
-import type { AdapterContext } from '@agent-skills/core';
 import {
   loadMarketplaceConfig,
   resolveLibraryPaths,

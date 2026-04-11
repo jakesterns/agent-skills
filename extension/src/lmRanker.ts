@@ -24,8 +24,6 @@
  */
 
 import * as vscode from 'vscode';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { readManifest } from '@agent-skills/core';
 import type { LibraryPaths } from '@agent-skills/core';
 import type { FindResultRow } from './webviews/shared/messages.js';
@@ -119,7 +117,7 @@ Most relevant skill numbers:`;
   try {
     const response = await model.sendRequest(
       messages,
-      { maxTokens: 100 },
+      {},
       new vscode.CancellationTokenSource().token,
     );
 
@@ -191,7 +189,7 @@ Ranking:`;
   try {
     const response = await model.sendRequest(
       [vscode.LanguageModelChatMessage.User(prompt)],
-      { maxTokens: 100 },
+      {},
       new vscode.CancellationTokenSource().token,
     );
 

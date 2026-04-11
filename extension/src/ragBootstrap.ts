@@ -42,7 +42,7 @@ import {
   inspectRuntime,
   installRagRuntime,
 } from './ragRuntimeInstaller.js';
-import { isVsCodeLmAvailable, VsCodeLmEmbeddingProvider } from './lmEmbeddingProvider.js';
+import { isVsCodeLmAvailable } from './lmEmbeddingProvider.js';
 
 const BOOTSTRAP_FLAG_KEY = 'agentSkills.ragBootstrap.declined';
 const RUNTIME_DECLINED_KEY = 'agentSkills.ragRuntime.declined';

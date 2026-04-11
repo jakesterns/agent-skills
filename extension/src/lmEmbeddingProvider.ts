@@ -199,7 +199,7 @@ export class VsCodeLmEmbeddingProvider implements EmbeddingProvider {
 
     const response = await this.model.sendRequest(
       messages,
-      { maxTokens: 100 },
+      {},
       new vscode.CancellationTokenSource().token,
     );
 
