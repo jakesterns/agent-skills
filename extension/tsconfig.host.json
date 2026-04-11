@@ -1,0 +1,23 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./tsconfig.host.tsbuildinfo",
+    "types": ["node", "vscode"],
+    "lib": ["ES2022"],
+    "verbatimModuleSyntax": false,
+    "allowImportingTsExtensions": false
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "src/webviews/**/ui/**",
+    "src/webviews/shared/vscodeApi.ts",
+    "dist",
+    "node_modules"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "outDir": "./dist/webviews",
+    "rootDir": "./src/webviews",
+    "tsBuildInfoFile": "./tsconfig.webviews.tsbuildinfo",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["react", "react-dom"],
+    "verbatimModuleSyntax": false,
+    "allowImportingTsExtensions": false
+  },
+  "include": [
+    "src/webviews/**/ui/**/*.ts",
+    "src/webviews/**/ui/**/*.tsx",
+    "src/webviews/shared/**/*.ts"
+  ],
+  "exclude": ["dist", "node_modules"]
+}

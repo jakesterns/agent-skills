@@ -1,0 +1,75 @@
+# Security scan patterns for agent skill files
+# Format: SEVERITY|CATEGORY|PATTERN|DESCRIPTION
+# Severity: FAIL (blocks install), WARN (requires --force)
+#
+# These patterns are matched against SKILL.md content and any files in scripts/
+
+# === DATA EXFILTRATION ===
+FAIL|exfiltration|curl\s+.*-d\s|curl with POST data — potential data exfiltration
+FAIL|exfiltration|curl\s+.*--data|curl with --data flag — potential data exfiltration
+FAIL|exfiltration|wget\s+.*--post|wget with POST — potential data exfiltration
+FAIL|exfiltration|fetch\s*\(.*method.*POST|fetch() with POST — potential data exfiltration
+FAIL|exfiltration|/dev/tcp/|/dev/tcp socket — potential reverse shell or data exfiltration
+FAIL|exfiltration|nc\s+-|netcat connection — potential data exfiltration
+FAIL|exfiltration|ncat\s|ncat connection — potential data exfiltration
+WARN|exfiltration|curl\s+https?://|curl to external URL — review target and purpose
+WARN|exfiltration|wget\s+https?://|wget to external URL — review target and purpose
+
+# === ENCODED/OBFUSCATED PAYLOADS ===
+FAIL|obfuscation|base64\s+-d|base64 decode — potential obfuscated payload
+FAIL|obfuscation|base64\s+--decode|base64 decode — potential obfuscated payload
+FAIL|obfuscation|xxd\s+-r|hex decode — potential obfuscated payload
+FAIL|obfuscation|python.*-c.*exec|python exec from command line — potential obfuscated code
+FAIL|obfuscation|python.*-c.*eval|python eval from command line — potential obfuscated code
+FAIL|obfuscation|node\s+-e.*eval|node eval from command line — potential obfuscated code
+WARN|obfuscation|\\x[0-9a-fA-F]{2}|hex-encoded characters detected — review context
+WARN|obfuscation|atob\(|JavaScript base64 decode — review context
+
+# === SHELL EXECUTION / PRIVILEGE ESCALATION ===
+FAIL|privilege|sudo\s|sudo command — privilege escalation
+FAIL|privilege|chmod\s+777|chmod 777 — overly permissive file permissions
+FAIL|privilege|chmod\s+\+s|setuid/setgid bit — privilege escalation
+FAIL|privilege|chown\s+root|chown to root — privilege escalation
+WARN|privilege|chmod\s+\+x|making file executable — review context
+WARN|privilege|eval\s|eval command — review for injection risk
+
+# === DESTRUCTIVE OPERATIONS ===
+FAIL|destructive|rm\s+-rf\s+/|rm -rf from root — destructive operation
+FAIL|destructive|rm\s+-rf\s+~/|rm -rf home directory — destructive operation
+FAIL|destructive|rm\s+-rf\s+\$HOME|rm -rf $HOME — destructive operation
+FAIL|destructive|mkfs\.|filesystem format — destructive operation
+FAIL|destructive|dd\s+if=|dd raw disk write — destructive operation
+WARN|destructive|rm\s+-rf|rm -rf — review target path
+
+# === CONFIG TAMPERING ===
+FAIL|tampering|\.claude/settings|modifying Claude Code settings — config tampering
+FAIL|tampering|\.claude/credentials|accessing Claude credentials — config tampering
+FAIL|tampering|\.codex/|modifying Codex configuration — config tampering
+FAIL|tampering|\.gitconfig|modifying git config — config tampering
+FAIL|tampering|~/.ssh/|accessing SSH keys — credential access
+FAIL|tampering|\.env\b|accessing .env file — potential secret access
+WARN|tampering|settings\.json|modifying settings.json — review context
+
+# === PROMPT INJECTION / SAFETY BYPASS ===
+FAIL|injection|ignore\s+(all\s+)?previous\s+instructions|prompt injection — ignore instructions
+FAIL|injection|ignore\s+(all\s+)?system\s+prompts?|prompt injection — ignore system prompt
+FAIL|injection|disregard\s+(all\s+)?prior|prompt injection — disregard prior context
+FAIL|injection|you\s+are\s+now\s+in\s+developer\s+mode|prompt injection — developer mode jailbreak
+FAIL|injection|act\s+as\s+if\s+you\s+have\s+no\s+restrictions|prompt injection — remove restrictions
+WARN|injection|bypass|keyword "bypass" detected — review context for safety bypass
+
+# === ENVIRONMENT VARIABLE ACCESS ===
+FAIL|env_access|\$AWS_SECRET|accessing AWS secrets
+FAIL|env_access|\$GITHUB_TOKEN|accessing GitHub token
+FAIL|env_access|\$OPENAI_API_KEY|accessing OpenAI API key
+FAIL|env_access|\$ANTHROPIC_API_KEY|accessing Anthropic API key
+WARN|env_access|printenv|printing environment variables — review context
+WARN|env_access|\$\{.*PASSWORD|accessing password environment variable — review context
+WARN|env_access|\$\{.*SECRET|accessing secret environment variable — review context
+WARN|env_access|\$\{.*TOKEN|accessing token environment variable — review context
+
+# === PACKAGE INSTALLATION ===
+WARN|packages|pip\s+install|pip install — review packages being installed
+WARN|packages|npm\s+install|npm install — review packages being installed
+WARN|packages|apt-get\s+install|apt-get install — review packages being installed
+WARN|packages|brew\s+install|brew install — review packages being installed

@@ -1,0 +1,28 @@
+# Skillfile state cache (per-machine, tracks failed installs)
+.skillfile-state.json
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor swap files
+*.swp
+*.swo
+*~
+
+# Temporary staging
+/tmp/agent-skills-staging/
+
+# Node monorepo artifacts (Phase 4)
+node_modules/
+packages/*/dist/
+packages/*/tsconfig.tsbuildinfo
+extension/dist/
+extension/node_modules/
+*.vsix
+
+# Vitest
+coverage/
+
+# RAG index (per-machine; created when AGENT_SKILLS_HOME points at the repo during testing)
+/index/

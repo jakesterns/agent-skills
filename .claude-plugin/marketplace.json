@@ -1,0 +1,27 @@
+{
+  "name": "agent-skills-hub",
+  "owner": {
+    "name": "Jake Sterns",
+    "email": "jake@jakesterns.com"
+  },
+  "metadata": {
+    "description": "Universal agent skills for Claude Code, Codex, Copilot, and more. Security-scanned, multi-vendor, version-pinned.",
+    "version": "0.1.0",
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "code-review",
+      "source": "./plugins/code-review",
+      "description": "Reviews code changes for quality, correctness, style, and potential issues. Provides actionable feedback with specific file and line references.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": ["review", "quality", "style", "correctness", "best-practices"],
+      "category": "code-quality"
+    }
+  ]
+}

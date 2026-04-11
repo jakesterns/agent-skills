@@ -1,0 +1,181 @@
+/**
+ * theme.css — Shared theme variables and base styles for all webviews
+ *
+ * VS Code injects its theme tokens into webviews as CSS variables prefixed
+ * with `--vscode-`. Using these variables (instead of hardcoded colors)
+ * means the webview automatically adapts to light, dark, and high-contrast
+ * themes the user has installed.
+ *
+ * This file is imported by every webview UI bundle so the look stays
+ * consistent across panels.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  font-weight: var(--vscode-font-weight);
+  color: var(--vscode-foreground);
+  background-color: var(--vscode-editor-background);
+}
+
+a {
+  color: var(--vscode-textLink-foreground);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--vscode-textLink-activeForeground);
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 2px;
+  background-color: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  transition: background-color 0.15s ease;
+}
+
+button:hover {
+  background-color: var(--vscode-button-hoverBackground);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background-color: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+
+button.secondary:hover {
+  background-color: var(--vscode-button-secondaryHoverBackground);
+}
+
+input[type='text'],
+input[type='search'],
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 2px;
+  background-color: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  outline: none;
+}
+
+input[type='text']:focus,
+input[type='search']:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--vscode-focusBorder);
+}
+
+::placeholder {
+  color: var(--vscode-input-placeholderForeground);
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--vscode-panel-border);
+  margin: 16px 0;
+}
+
+code,
+pre {
+  font-family: var(--vscode-editor-font-family);
+  font-size: var(--vscode-editor-font-size);
+}
+
+code {
+  padding: 2px 4px;
+  border-radius: 2px;
+  background-color: var(--vscode-textBlockQuote-background);
+}
+
+/* Trust tier badges shared across webviews */
+.trust-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.trust-badge.vendor-official {
+  background-color: var(--vscode-charts-green, #4ec9b0);
+  color: var(--vscode-editor-background);
+}
+
+.trust-badge.verified {
+  background-color: var(--vscode-charts-blue, #569cd6);
+  color: var(--vscode-editor-background);
+}
+
+.trust-badge.aggregator {
+  background-color: var(--vscode-charts-yellow, #dcdcaa);
+  color: var(--vscode-editor-background);
+}
+
+.trust-badge.community {
+  background-color: var(--vscode-descriptionForeground);
+  color: var(--vscode-editor-background);
+}
+
+/* Severity badges for scan reports */
+.severity-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.severity-badge.fail {
+  background-color: var(--vscode-errorForeground, #f44747);
+  color: var(--vscode-editor-background);
+}
+
+.severity-badge.warn {
+  background-color: var(--vscode-charts-yellow, #dcdcaa);
+  color: var(--vscode-editor-background);
+}
+
+.severity-badge.pass {
+  background-color: var(--vscode-charts-green, #4ec9b0);
+  color: var(--vscode-editor-background);
+}
+
+/* Spinner shared across webviews */
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--vscode-foreground);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

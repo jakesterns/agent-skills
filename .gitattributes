@@ -1,0 +1,16 @@
+## Auto-detect text files and normalize line endings
+* text=auto
+
+## Force LF line endings for portable file types
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.txt text eol=lf
+
+## Denote binary files that should not be modified
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
