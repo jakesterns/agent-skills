@@ -63,7 +63,8 @@ export function loadScanRules(scanRulesDir: string): ScanRule[] {
   const content = readFileSync(patternsFile, 'utf8');
   const lines = content.split(/\r?\n/);
 
-  for (const rawLine of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i]!;
     const line = rawLine.trim();
     if (line.length === 0 || line.startsWith('#')) continue;
 
@@ -81,8 +82,9 @@ export function loadScanRules(scanRulesDir: string): ScanRule[] {
         pattern: new RegExp(patternStr ?? '', ''),
         description: descParts.join('|').trim(),
       });
-    } catch {
-      // Skip patterns that don't compile cleanly
+    } catch (err) {
+      // Warn so operators know a pattern is silently skipped — a broken rule is a security gap
+      console.warn(`[agent-skills] Skipping invalid scan pattern at line ${i + 1}: ${(err as Error).message}`);
     }
   }
 

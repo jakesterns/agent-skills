@@ -241,7 +241,7 @@ async function checkSingleSkill(
   const upstreamSha = await getUpstreamSha(
     skill.source.repo,
     skill.source.original_path,
-    skill.source.ref || 'main',
+    skill.source.ref || 'HEAD',
     githubToken,
   );
 

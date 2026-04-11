@@ -57,8 +57,15 @@ let cachedIndex: RagIndex | null = null;
 let cachedIndexError: Error | null = null;
 
 async function getIndex(): Promise<RagIndex> {
-  if (cachedIndexError) throw cachedIndexError;
   if (cachedIndex) return cachedIndex;
+
+  // Allow retry: if a previous attempt failed (e.g. transient disk issue),
+  // clear the cached error so the next call can retry rather than permanently fail.
+  // cachedIndex being null while cachedIndexError is set = last attempt failed.
+  if (cachedIndexError) {
+    console.warn('[agent-skills] Previous RAG index creation failed; retrying…');
+    cachedIndexError = null;
+  }
 
   try {
     const paths = resolveLibraryPaths();
@@ -79,7 +86,7 @@ async function getIndex(): Promise<RagIndex> {
     return cachedIndex;
   } catch (err) {
     cachedIndexError = err as Error;
-    throw err;
+    throw cachedIndexError;
   }
 }
 

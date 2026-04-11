@@ -175,8 +175,12 @@ class RagIndexImpl implements RagIndex {
   async findSkills(query: string, options: SearchOptions = {}): Promise<SearchResult[]> {
     if (!this.config.enabled) return [];
 
-    const [vector] = await this.provider.embedBatch([query]);
-    if (!vector) return [];
+    const vectors = await this.provider.embedBatch([query]);
+    if (!vectors || vectors.length === 0) {
+      console.warn('[agent-skills] embedBatch returned empty result — semantic search unavailable');
+      return [];
+    }
+    const vector = vectors[0]!;
 
     return this.store.search(vector, {
       limit: options.limit ?? 10,
