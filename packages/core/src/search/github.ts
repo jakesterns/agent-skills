@@ -63,6 +63,26 @@ interface GithubSearchResponse {
   message?: string;
 }
 
+interface GithubCodeSearchItem {
+  name: string;
+  path: string;
+  repository: {
+    full_name: string;
+    description?: string | null;
+    default_branch?: string;
+    stargazers_count?: number;
+    topics?: string[];
+    pushed_at?: string;
+    license?: { spdx_id?: string } | null;
+    archived?: boolean;
+  };
+}
+
+interface GithubCodeSearchResponse {
+  total_count?: number;
+  items?: GithubCodeSearchItem[];
+}
+
 // ============================================================
 // Adapter implementation
 // ============================================================
@@ -126,15 +146,30 @@ export class GithubTopicAdapter implements MarketplaceAdapter {
     const topicQuery = `${userQuery} ${topicFilter}`;
 
     // Search 2: broad skill repo search (name/description match + skill-related keywords)
-    const broadQuery = `${userQuery} skill in:name,description,topics SKILL.md in:name`;
+    const broadQuery = `${userQuery} skill in:name,description,topics`;
+
+    // Search 3: code search inside SKILL.md files (searches file contents)
+    // This catches repos where the skill name/keyword appears in the
+    // SKILL.md body but not in the repo name or description.
+    // Only runs if user has a GitHub token (code search is heavily rate-limited without auth)
+    const codeSearchEnabled = !!githubToken;
 
     const sortParams = this.buildSortParams(options.sortBy);
 
-    // Run both searches in parallel
-    const [topicResults, broadResults] = await Promise.all([
+    // Run searches in parallel
+    const searchPromises: Promise<SearchResult[]>[] = [
       this.runSearch(topicQuery, Math.min(limit, 50), headers, sortParams),
       this.runSearch(broadQuery, Math.min(limit, 50), headers, sortParams),
-    ]);
+    ];
+
+    if (codeSearchEnabled) {
+      searchPromises.push(
+        this.runCodeSearch(userQuery, Math.min(limit, 30), headers),
+      );
+    }
+
+    const searchResults = await Promise.all(searchPromises);
+    const [topicResults, broadResults, codeResults = []] = searchResults;
 
     // Deduplicate by repo full_name, topic results take priority
     const seen = new Set<string>();
@@ -149,6 +184,14 @@ export class GithubTopicAdapter implements MarketplaceAdapter {
     }
 
     for (const result of broadResults) {
+      const key = (result.repo ?? result.id).toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(result);
+      }
+    }
+
+    for (const result of codeResults) {
       const key = (result.repo ?? result.id).toLowerCase();
       if (!seen.has(key)) {
         seen.add(key);
@@ -200,6 +243,67 @@ export class GithubTopicAdapter implements MarketplaceAdapter {
       return items
         .filter((item) => !item.archived)
         .map((item) => this.normalizeResult(item));
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Search inside SKILL.md file contents for the query term.
+   * Uses the GitHub Code Search API which searches file bodies.
+   * This catches repos where the keyword appears in the skill's
+   * instructions or description but not in the repo name.
+   *
+   * Rate limit: 30 req/min (auth required). Returns gracefully
+   * on rate limit or error — never blocks the other searches.
+   */
+  private async runCodeSearch(
+    query: string,
+    perPage: number,
+    headers: Record<string, string>,
+  ): Promise<SearchResult[]> {
+    const codeQuery = `${query} filename:SKILL.md`;
+    const url = new URL('https://api.github.com/search/code');
+    url.searchParams.set('q', codeQuery);
+    url.searchParams.set('per_page', String(Math.min(perPage, 100)));
+
+    try {
+      const response = await request(url.toString(), { headers });
+
+      if (response.statusCode !== 200) {
+        await response.body.text().catch(() => '');
+        return [];
+      }
+
+      const payload = (await response.body.json()) as GithubCodeSearchResponse;
+      const items = payload.items ?? [];
+
+      // Deduplicate by repo (multiple SKILL.md matches per repo possible)
+      const seenRepos = new Set<string>();
+      const results: SearchResult[] = [];
+
+      for (const item of items) {
+        const fullName = item.repository.full_name;
+        if (seenRepos.has(fullName)) continue;
+        if (item.repository.archived) continue;
+        seenRepos.add(fullName);
+
+        results.push({
+          id: fullName,
+          name: fullName.split('/')[1] ?? fullName,
+          description: item.repository.description ?? '',
+          marketplace: this.id,
+          repo: `https://github.com/${fullName}.git`,
+          path: item.path.replace(/\/SKILL\.md$/i, '').replace(/^SKILL\.md$/i, '.'),
+          ref: item.repository.default_branch ?? 'main',
+          stars: item.repository.stargazers_count ?? 0,
+          tags: item.repository.topics ?? [],
+          trustScore: TRUST_SCORES[this.trustTier],
+          raw: item,
+        });
+      }
+
+      return results;
     } catch {
       return [];
     }

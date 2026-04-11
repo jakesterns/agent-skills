@@ -42,6 +42,8 @@ export interface SearchOptions {
   functionality?: string[];
   /** Filter by methodology (e.g. "static-analysis", "llm-driven") */
   methodology?: string[];
+  /** Filter by interest/topic area (e.g. "web3-crypto", "gaming") */
+  interests?: string[];
   /** Only return vendor-official results */
   vendorOnly?: boolean;
   /** Filter by specific vendor name */

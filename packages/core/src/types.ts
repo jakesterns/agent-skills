@@ -184,6 +184,8 @@ export interface SearchResult {
   functionality?: string[];
   /** Approach used (e.g. "static-analysis", "llm-driven") */
   methodology?: string[];
+  /** Interest areas (e.g. "web3-crypto", "gaming", "finance-trading") */
+  interests?: string[];
   /** True if the repo owner is in the official vendors list */
   isVendorOfficial?: boolean;
   /** Display name of the vendor (e.g. "dbt Labs") or null */

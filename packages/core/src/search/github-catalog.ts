@@ -45,6 +45,7 @@ export interface CatalogFilterOptions {
   roles: string[];
   functionality: string[];
   methodology: string[];
+  interests: string[];
   vendors: string[];
   badges: string[];
   sortOptions: typeof SORT_OPTIONS;
@@ -58,6 +59,7 @@ const EMPTY_FILTER_OPTIONS: CatalogFilterOptions = {
   roles: [],
   functionality: [],
   methodology: [],
+  interests: [],
   vendors: [],
   badges: [],
   sortOptions: SORT_OPTIONS,
@@ -100,7 +102,7 @@ export class GitHubCatalogAdapter implements MarketplaceAdapter {
     if (!catalog) return [];
 
     const query = options.query?.trim().toLowerCase() ?? '';
-    const limit = options.limit ?? 25;
+    const limit = options.limit ?? 50;
     const hasFilters = !!(
       options.category || options.tags?.length || options.tools?.length ||
       options.roles?.length || options.functionality?.length ||
@@ -180,6 +182,14 @@ export class GitHubCatalogAdapter implements MarketplaceAdapter {
       const filterMeth = new Set(options.methodology.map((m) => m.toLowerCase()));
       results = results.filter((e) =>
         e.methodology.some((m) => filterMeth.has(m.toLowerCase())),
+      );
+    }
+
+    // ── Interests/topics filter ──
+    if (options.interests && options.interests.length > 0) {
+      const filterInt = new Set(options.interests.map((i) => i.toLowerCase()));
+      results = results.filter((e) =>
+        (e as any).interests?.some((i: string) => filterInt.has(i.toLowerCase())),
       );
     }
 
@@ -271,6 +281,7 @@ export class GitHubCatalogAdapter implements MarketplaceAdapter {
     const roles = new Set<string>();
     const functionality = new Set<string>();
     const methodology = new Set<string>();
+    const interests = new Set<string>();
     const vendors = new Set<string>();
     const badgeTypes = new Set<string>();
 
@@ -279,6 +290,7 @@ export class GitHubCatalogAdapter implements MarketplaceAdapter {
       entry.roles.forEach((r) => roles.add(r));
       entry.functionality.forEach((f) => functionality.add(f));
       entry.methodology.forEach((m) => methodology.add(m));
+      (entry as any).interests?.forEach((i: string) => interests.add(i));
       if (entry.vendorName) vendors.add(entry.vendorName);
       entry.badges?.forEach((b) => badgeTypes.add(b.type));
     }
@@ -288,6 +300,7 @@ export class GitHubCatalogAdapter implements MarketplaceAdapter {
       roles: [...roles].sort(),
       functionality: [...functionality].sort(),
       methodology: [...methodology].sort(),
+      interests: [...interests].sort(),
       vendors: [...vendors].sort(),
       badges: [...badgeTypes].sort(),
       sortOptions: SORT_OPTIONS,
@@ -349,6 +362,7 @@ export class GitHubCatalogAdapter implements MarketplaceAdapter {
       roles: entry.roles,
       functionality: entry.functionality,
       methodology: entry.methodology,
+      interests: (entry as any).interests ?? [],
       isVendorOfficial: entry.isVendorOfficial,
       vendorName: entry.vendorName,
       owner: entry.owner,

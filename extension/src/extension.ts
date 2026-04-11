@@ -20,7 +20,6 @@ import { MarketplaceProvider } from './views/MarketplaceProvider.js';
 import { InstalledProvider } from './views/InstalledProvider.js';
 import { registerCommands } from './commands/index.js';
 import { runBackgroundRefresh } from './backgroundRefresh.js';
-import { bootstrapRagIndex } from './ragBootstrap.js';
 import { syncGitHubTokenFromSession } from './githubAuth.js';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -77,15 +76,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   }
 
   // === Phase 7 RAG bootstrap ===
-  // Runs after a short delay so the editor finishes painting before any
-  // potentially-noisy notification appears. The bootstrap is idempotent
-  // and self-throttling: it bails immediately if the index is already
-  // populated or if the user previously declined.
-  setTimeout(() => {
-    void bootstrapRagIndex(context, state).catch((err: Error) => {
-      console.warn('[agent-skills] rag bootstrap failed:', err);
-    });
-  }, 2000);
+  // Deferred: RAG initialization only happens when the user explicitly
+  // opens the Find panel. This avoids showing LanceDB errors to users
+  // who don't use semantic search. The bootstrapRagIndex() function is
+  // called from FindWebview.handleMessage('installRuntime') instead.
 }
 
 export function deactivate(): void {

@@ -20,7 +20,8 @@
 import type { ExtensionState } from './state.js';
 
 export async function runBackgroundRefresh(state: ExtensionState): Promise<void> {
-  // Empty query — adapters return their default browse list
-  const report = await state.orchestrator.searchAll({ query: '', limit: 50 });
+  // Empty query — the catalog adapter returns all vendor-official skills
+  // for the browse experience. High limit so users can scroll the full catalog.
+  const report = await state.orchestrator.searchAll({ query: '', limit: 500 });
   state.setMarketplaceCache(report);
 }

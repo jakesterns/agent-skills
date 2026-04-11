@@ -70,6 +70,8 @@ export interface CatalogEntry {
   functionality: string[];
   /** Approach used: ["static-analysis", "llm-driven", "heuristic"] */
   methodology: string[];
+  /** Interest areas: ["web3-crypto", "gaming", "finance-trading", "iot-hardware", etc.] */
+  interests: string[];
 
   // Trust & vendor
   /** True if the repo owner is in the official vendors list */

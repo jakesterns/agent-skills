@@ -122,6 +122,15 @@ export function FilterPanel({ options, filters, onChange }: FilterPanelProps): J
               />
             )}
 
+            {options.interests.length > 0 && (
+              <FilterMultiSelect
+                label="Topics & Interests"
+                options={options.interests}
+                selected={filters.interests ?? []}
+                onChange={(v) => update({ interests: v.length > 0 ? v : undefined })}
+              />
+            )}
+
             <FilterSelect
               label="Sort by"
               options={options.sortOptions.map(s => s.key)}

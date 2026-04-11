@@ -31,6 +31,7 @@ export interface SearchFilters {
   roles?: string[];
   functionality?: string[];
   methodology?: string[];
+  interests?: string[];
   vendorOnly?: boolean;
   vendor?: string;
   badges?: string[];
@@ -44,6 +45,7 @@ export interface FilterOptions {
   roles: string[];
   functionality: string[];
   methodology: string[];
+  interests: string[];
   vendors: string[];
   badges: string[];
   sortOptions: ReadonlyArray<{ key: string; label: string }>;
