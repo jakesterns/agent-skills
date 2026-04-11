@@ -250,7 +250,21 @@ export async function scanSkill(
   const filesToScan = await listScannableFiles(stagedDir);
   const findings: ScanFinding[] = [];
 
+  // Reject files over 10 MB to prevent memory exhaustion during scanning
+  const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+
   for (const file of filesToScan) {
+    const stat = statSync(file);
+    if (stat.size > MAX_FILE_SIZE_BYTES) {
+      findings.push({
+        severity: 'WARN',
+        category: 'destructive',
+        description: `File exceeds ${MAX_FILE_SIZE_BYTES} bytes (${stat.size}) — skipped`,
+        file: relative(stagedDir, file).replace(/\\/g, '/'),
+        pattern: '',
+      });
+      continue;
+    }
     const content = readFileSync(file, 'utf8');
     const relPath = relative(stagedDir, file).replace(/\\/g, '/');
     for (const rule of rules) {

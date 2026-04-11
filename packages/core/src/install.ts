@@ -206,7 +206,15 @@ export function uninstallSkill(paths: LibraryPaths, name: string): UninstallResu
   if (!installDir) {
     installDir = dirname(skill.path) + '/';
   }
-  const absoluteDir = join(paths.root, installDir.replace(/\/$/, ''));
+  // Guard: reject any path that would escape paths.root via ..
+  // normalize resolves . and .. but we also need to verify the result is still inside root
+  const resolved = join(paths.root, installDir.replace(/\/$/, ''));
+  if (!resolved.startsWith(join(paths.root, '.'))) {
+    throw new Error(
+      `Blocked: install_path "${installDir}" escapes the skills root — possible path traversal attempt`,
+    );
+  }
+  const absoluteDir = resolved;
 
   let removedFromDisk = false;
   if (existsSync(absoluteDir)) {
