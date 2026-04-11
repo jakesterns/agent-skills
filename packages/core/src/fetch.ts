@@ -165,10 +165,9 @@ export async function fetchSkillFromGithub(
   mkdirSync(cloneDir, { recursive: true });
   mkdirSync(outputDir, { recursive: true });
 
-  const git = simpleGit();
-
   // Timeout guard — network issues can cause indefinite hangs without it
-  const GIT_TIMEOUT_SECS = 60;
+  const GIT_TIMEOUT_MS = 60_000;
+  const git = simpleGit({ timeout: { block: GIT_TIMEOUT_MS } });
 
   // Try a branch-based shallow clone first; fall back to a deep ref fetch
   try {
@@ -176,9 +175,7 @@ export async function fetchSkillFromGithub(
     if (ref !== 'HEAD') {
       cloneArgs.push('--branch', ref);
     }
-    await git.clone(repoUrl, cloneDir, cloneArgs, {
-      '--timeout': String(GIT_TIMEOUT_SECS * 1000),
-    });
+    await git.clone(repoUrl, cloneDir, cloneArgs);
   } catch {
     // Fallback: clone without branch then fetch the specific ref
     try {
@@ -187,9 +184,7 @@ export async function fetchSkillFromGithub(
         '--depth',
         '1',
         '--filter=blob:none',
-      ], {
-        '--timeout': String(GIT_TIMEOUT_SECS * 1000),
-      });
+      ]);
 
       if (ref !== 'HEAD') {
         const cloneGit = simpleGit(cloneDir);
