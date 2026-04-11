@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] — 2026-04-11
+
+### Fixed
+
+- Security: `manifest.ts` lock mechanism broken — spin-wait blocked event loop and orphaned `.lock` files on crash; replaced with `setTimeout`-based backoff and stale-lock detection
+- Security: `references.ts` missing path traversal guard in `uninstallReference` — a malicious `install_path` in the manifest could escape the references root
+- Security: `references.ts` had no SSRF guard on raw URL fetch and no git operation timeouts — both now aligned with `fetch.ts` protections
+- Security: `fetch.ts` SSRF blocklist did not cover IPv6 private ranges (`fc00::/7`, `fe80::/10`) or IPv4-mapped IPv6 addresses (`::ffff:127.0.0.1`)
+- Security: 9-stage security pipeline patterns.txt upgraded — `eval` detection bumped from `WARN` to `FAIL`; 16 new `FAIL` patterns for Node.js `child_process`, Python `subprocess`/`os.system`/`os.popen`, and PowerShell execution vectors
+- Fix: `scan.ts` invalid regex patterns silently skipped — now warns to stderr with exact line number of broken pattern
+- Fix: `scan.ts` no file size limit on scanned content — added 10 MB cap per file to prevent memory exhaustion on maliciously large skill directories
+- Fix: `fetch.ts` SHA capture referenced wrong directory (`clone/` vs `repo/`) — `commitSha` was always undefined, breaking update detection entirely
+- Fix: `fetch.ts` git clone/fetch had no timeout — network hangs could block the CLI indefinitely; now 60-second timeout via `simpleGit({ timeout: { block: 60000 } })`
+- Fix: `updates.ts` ref fallback inconsistency — `checkForUpdate` used `'main'` as default while `fetchSkillFromGithub` used `'HEAD'`; now consistently uses `'HEAD'`
+- Fix: `mcp-server/index.ts` RAG index error permanently cached — transient failures required MCP server restart to recover; now retries on subsequent calls
+- Fix: `rag/indexer.ts` `embedBatch` returning empty array indistinguishable from "no results" — now warns to stderr so callers know search was unavailable
+
+### Added
+
+- `scripts/retry-vendors.ts` — REST API-based vendor retry crawler (bypasses Code Search secondary rate limits; checks top 50 repos per org via `/orgs/{org}/repos` + `/contents/SKILL.md`)
+- Audit infrastructure: parallel sub-agent security/functional/quality audit covering all 9 pipeline stages
+
+### Changed
+
+- `extension/README.md` — updated skill count from 1,625 to 2,499 and vendor count from 28 to 80+
+
+## [0.2.1] — 2026-04-11
+
+### Fixed
+
+- `fetch.ts` — `simpleGit({ timeout: { block: 60000 } })` replaced invalid `git.clone({}, { '--timeout': '...' })` option that TypeScript rejected in CI
+- `manifest.ts` — removed unused `join` import that caused a build warning
+
+## [0.2.0] — 2026-04-10
+
 ### Added — Phase 7: RAG-powered semantic skill discovery
 
 #### `packages/rag` workspace

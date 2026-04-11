@@ -1,6 +1,6 @@
 # Agent Skills for VS Code
 
-Browse, search, and install **1,625+ official vendor skills** from companies like Anthropic, Microsoft, OpenAI, Vercel, Firebase, Stripe, and 20+ more — plus **91,000+ community skills** from Vercel skills.sh — all from inside VS Code. Every install runs through a 9-stage security pipeline before any files touch your library.
+Browse, search, and install **2,499+ official vendor skills** from 80+ companies like Anthropic, Microsoft, OpenAI, Vercel, Firebase, Stripe, and 80+ more — all from inside VS Code. Every install runs through a 9-stage security pipeline before any files touch your library.
 
 ![Marketplace Browse](https://raw.githubusercontent.com/jakesterns/agent-skills/main/extension/media/screenshots/marketplace-browse.png)
 
@@ -10,9 +10,9 @@ AI agent skills are scattered across multiple marketplaces and GitHub repos with
 
 ## Features
 
-### Marketplace with 1,625+ pre-loaded official skills
+### Marketplace with 2,499+ pre-loaded official skills
 
-On first launch, the marketplace is pre-populated with skills from **28 official vendors** including Anthropic, Microsoft, OpenAI, Vercel, Firebase, Stripe, Cloudflare, Supabase, and more. No configuration needed — browse immediately.
+On first launch, the marketplace is pre-populated with skills from **80+ official vendors** including Anthropic, Microsoft, OpenAI, Vercel, Firebase, Stripe, Cloudflare, Supabase, and more. No configuration needed — browse immediately.
 
 ![Sidebar with official vendor skills](https://raw.githubusercontent.com/jakesterns/agent-skills/main/extension/media/screenshots/sidebar-catalog.png)
 
