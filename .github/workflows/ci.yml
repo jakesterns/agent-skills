@@ -29,8 +29,14 @@ jobs:
       - name: Build core library
         run: npm --workspace=@agent-skills/core run build
 
+      - name: Build RAG package
+        run: npm --workspace=@agent-skills/rag run build
+
       - name: Build CLI
         run: npm --workspace=@agent-skills/cli run build
+
+      - name: Build MCP server
+        run: npm --workspace=@agent-skills/mcp-server run build
 
       - name: Type-check extension
         run: npm --workspace=agent-skills-vscode run lint
@@ -50,6 +56,8 @@ jobs:
           test -f extension/dist/webviews/skill-detail.css
           test -f extension/dist/webviews/scan-report.js
           test -f extension/dist/webviews/scan-report.css
+          test -f extension/dist/webviews/find.js
+          test -f extension/dist/webviews/find.css
 
   package-vsix:
     name: Package extension as .vsix
