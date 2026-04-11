@@ -167,13 +167,18 @@ export async function fetchSkillFromGithub(
 
   const git = simpleGit();
 
+  // Timeout guard — network issues can cause indefinite hangs without it
+  const GIT_TIMEOUT_SECS = 60;
+
   // Try a branch-based shallow clone first; fall back to a deep ref fetch
   try {
     const cloneArgs = ['--no-checkout', '--depth', '1', '--filter=blob:none'];
     if (ref !== 'HEAD') {
       cloneArgs.push('--branch', ref);
     }
-    await git.clone(repoUrl, cloneDir, cloneArgs);
+    await git.clone(repoUrl, cloneDir, cloneArgs, {
+      '--timeout': String(GIT_TIMEOUT_SECS * 1000),
+    });
   } catch {
     // Fallback: clone without branch then fetch the specific ref
     try {
@@ -182,7 +187,9 @@ export async function fetchSkillFromGithub(
         '--depth',
         '1',
         '--filter=blob:none',
-      ]);
+      ], {
+        '--timeout': String(GIT_TIMEOUT_SECS * 1000),
+      });
 
       if (ref !== 'HEAD') {
         const cloneGit = simpleGit(cloneDir);
@@ -326,16 +333,50 @@ function detectPluginComponents(relativeFiles: string[]): string[] {
  * Fetch a single skill file from a raw URL (e.g., raw.githubusercontent.com).
  * Used by reference installs and direct file URLs.
  */
+/**
+ * Blocklist of hostnames/address ranges that must never be contacted during
+ * skill installs — prevents SSRF via internal service discovery.
+ */
+const SSRF_BLOCKLIST = [
+  'localhost',
+  '127.0.0.1',
+  '0.0.0.0',
+  '::1',
+  '169.254.169.254',   // AWS metadata
+  'metadata.google.internal', // GCP metadata
+  'metadata.internal',
+];
+
+function isSsrfUrl(url: string): boolean {
+  try {
+    const hostname = new URL(url).hostname;
+    if (SSRF_BLOCKLIST.includes(hostname)) return true;
+    // Block AWS/GCP/GCP metadata IP ranges
+    if (/^10\.\d+\.\d+\.\d+$/.test(hostname)) return true;
+    if (/^172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+$/.test(hostname)) return true;
+    if (/^192\.168\.\d+\.\d+$/.test(hostname)) return true;
+    return false;
+  } catch {
+    return true; // Malformed URL — reject
+  }
+}
+
 export async function fetchSkillFromUrl(
   paths: LibraryPaths,
   url: string,
 ): Promise<FetchResult> {
+  if (isSsrfUrl(url)) {
+    throw new Error(`SSRF block: refused to fetch URL ${url}`);
+  }
+
   prepareStaging(paths);
   const outputDir = join(paths.stagingDir, 'skill');
   mkdirSync(outputDir, { recursive: true });
 
   const filename = basename(new URL(url).pathname) || 'downloaded.md';
-  const targetPath = join(outputDir, filename);
+  // Strip path traversal from filename (e.g. /etc/passwd)
+  const safeFilename = filename.replace(/\.\./g, '').replace(/^\//, '');
+  const targetPath = join(outputDir, safeFilename);
 
   const response = await fetch(url);
   if (!response.ok) {
@@ -348,7 +389,7 @@ export async function fetchSkillFromUrl(
 
   await import('node:fs/promises').then((fs) => fs.writeFile(targetPath, content, 'utf8'));
 
-  return { stagedDir: outputDir, files: [filename] };
+  return { stagedDir: outputDir, files: [safeFilename] };
 }
 
 // ============================================================

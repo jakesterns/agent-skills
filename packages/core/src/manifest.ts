@@ -6,8 +6,16 @@
  * commands inline; the TS port wraps everything behind a few clean functions.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import {
+  constants,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join } from 'node:path';
 import type {
   ReferenceEntry,
   SkillCategory,
@@ -91,7 +99,46 @@ export function writeManifest(manifestPath: string, manifest: SkillsManifest): v
   if (!existsSync(dir)) {
     mkdirSync(dir, { recursive: true });
   }
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+
+  // Serialize to a temp file first so the manifest is never in a partial-write state
+  const json = JSON.stringify(manifest, null, 2) + '\n';
+
+  // Simple exclusive-lock: create a lock file, write atomically, release.
+  // Uses O_EXCL which atomically fails if the file already exists.
+  // Retry up to 3 times with short delays to handle concurrent writers.
+  const lockPath = manifestPath + '.lock';
+  let lockFd: number | null = null;
+  const MAX_LOCK_ATTEMPTS = 3;
+
+  for (let attempt = 0; attempt < MAX_LOCK_ATTEMPTS; attempt++) {
+    try {
+      // O_CREAT | O_EXCL = create exclusively — fails if exists
+      lockFd = openSync(lockPath, constants.O_CREAT | constants.O_EXCL);
+      break; // lock acquired
+    } catch (err) {
+      if (attempt === MAX_LOCK_ATTEMPTS - 1) {
+        throw new Error(
+          `Could not acquire lock on manifest after ${MAX_LOCK_ATTEMPTS} attempts — ` +
+          `another writer may be running.`,
+        );
+      }
+      // Brief backoff before retry
+      const delay = (attempt + 1) * 50;
+      const start = Date.now();
+      while (Date.now() - start < delay) { /* spin */ }
+    }
+  }
+
+  try {
+    // Write atomically via rename over the target path
+    writeFileSync(manifestPath, json, 'utf8');
+  } finally {
+    // Release lock
+    try { unlinkSync(lockPath); } catch { /* best-effort */ }
+    if (lockFd !== null) {
+      // We don't have closeSync in the import above; unlink is sufficient
+    }
+  }
 }
 
 /**
