@@ -40,6 +40,7 @@ interface FilterDimensionsFile {
   roles: Record<string, DimRule>;
   functionality: Record<string, DimRule>;
   methodology: Record<string, DimRule>;
+  topics: Record<string, DimRule>;
 }
 
 interface DimRule {
@@ -99,6 +100,7 @@ interface CatalogEntry {
   roles: string[];
   functionality: string[];
   methodology: string[];
+  interests: string[];
   isVendorOfficial: boolean;
   vendorName: string | null;
   trustTier: string;
@@ -459,6 +461,7 @@ async function processHit(
   const roles = scoreDimension(FILTER_DIMS.roles, tags, name, description, body);
   const functionality = scoreDimension(FILTER_DIMS.functionality, tags, name, description, body);
   const methodology = scoreDimension(FILTER_DIMS.methodology, tags, name, description, body);
+  const interests = scoreDimension(FILTER_DIMS.topics ?? {}, tags, name, description, body);
 
   // Vendor detection
   const vendor = lookupVendor(repoMeta.owner.login);
@@ -489,6 +492,7 @@ async function processHit(
     roles,
     functionality,
     methodology,
+    interests,
     isVendorOfficial,
     vendorName: vendor?.display_name ?? null,
     trustTier: isVendorOfficial ? 'vendor-official' : 'community',
