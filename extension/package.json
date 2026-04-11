@@ -2,7 +2,7 @@
   "name": "agent-skills-vscode",
   "displayName": "Agent Skills Marketplace & Manager",
   "description": "Browse, security-scan, and install agent skills from SkillsMP, Vercel skills.sh, Anthropic, and GitHub directly inside VS Code.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "jakesterns",
   "repository": {
     "type": "git",
