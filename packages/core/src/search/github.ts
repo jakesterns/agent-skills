@@ -90,12 +90,20 @@ export class GithubTopicAdapter implements MarketplaceAdapter {
   }
 
   /**
-   * Search GitHub for repositories matching the target topics. Multiple
-   * topics are OR-ed together using GitHub's `topic:foo topic:bar` syntax.
+   * Search GitHub for skill repositories. Runs two searches in parallel:
+   *
+   *   1. Topic-filtered: repos tagged with claude-skill/agent-skill topics
+   *      matching the query (high confidence these are real skills)
+   *   2. Broad SKILL.md search: repos whose name/description matches the
+   *      query AND contain "SKILL" in their name or topics (catches the
+   *      long tail of untagged skill repos)
+   *
+   * Results are deduplicated by repo full_name and merged.
    */
   async search(options: SearchOptions): Promise<SearchResult[]> {
     const limit = options.limit ?? 25;
     const userQuery = options.query?.trim() ?? '';
+    if (!userQuery) return []; // Don't search GitHub with empty query
     const cacheKey = `${userQuery}|${limit}|${options.sortBy ?? 'best-match'}`;
 
     if (!options.noCache) {
@@ -103,21 +111,6 @@ export class GithubTopicAdapter implements MarketplaceAdapter {
       if (cached && cached.expiresAt > Date.now()) {
         return cached.results;
       }
-    }
-
-    // Build the GitHub search query: topic:claude-skill OR topic:agent-skill OR ... + user query
-    const topicFilter = TARGET_TOPICS.map((t) => `topic:${t}`).join(' ');
-    const fullQuery = userQuery ? `${userQuery} ${topicFilter}` : topicFilter;
-
-    const url = new URL(SEARCH_API);
-    url.searchParams.set('q', fullQuery);
-    url.searchParams.set('per_page', String(Math.min(limit, 100)));
-    if (options.sortBy === 'stars' || !options.sortBy) {
-      url.searchParams.set('sort', 'stars');
-      url.searchParams.set('order', 'desc');
-    } else if (options.sortBy === 'updated') {
-      url.searchParams.set('sort', 'updated');
-      url.searchParams.set('order', 'desc');
     }
 
     const githubToken = await this.tryGithubToken();
@@ -128,37 +121,88 @@ export class GithubTopicAdapter implements MarketplaceAdapter {
     };
     if (githubToken) headers.Authorization = `Bearer ${githubToken}`;
 
-    let payload: GithubSearchResponse;
+    // Search 1: topic-filtered (high confidence skill repos)
+    const topicFilter = TARGET_TOPICS.map((t) => `topic:${t}`).join(' ');
+    const topicQuery = `${userQuery} ${topicFilter}`;
+
+    // Search 2: broad skill repo search (name/description match + skill-related keywords)
+    const broadQuery = `${userQuery} skill in:name,description,topics SKILL.md in:name`;
+
+    const sortParams = this.buildSortParams(options.sortBy);
+
+    // Run both searches in parallel
+    const [topicResults, broadResults] = await Promise.all([
+      this.runSearch(topicQuery, Math.min(limit, 50), headers, sortParams),
+      this.runSearch(broadQuery, Math.min(limit, 50), headers, sortParams),
+    ]);
+
+    // Deduplicate by repo full_name, topic results take priority
+    const seen = new Set<string>();
+    const merged: SearchResult[] = [];
+
+    for (const result of topicResults) {
+      const key = (result.repo ?? result.id).toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(result);
+      }
+    }
+
+    for (const result of broadResults) {
+      const key = (result.repo ?? result.id).toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(result);
+      }
+    }
+
+    const final = merged.slice(0, limit);
+
+    // Cache for 15 minutes
+    this.cache.set(cacheKey, { results: final, expiresAt: Date.now() + 15 * 60 * 1000 });
+
+    return final;
+  }
+
+  private buildSortParams(sortBy?: string): { sort: string; order: string } {
+    if (sortBy === 'updated') return { sort: 'updated', order: 'desc' };
+    return { sort: 'stars', order: 'desc' };
+  }
+
+  private async runSearch(
+    query: string,
+    perPage: number,
+    headers: Record<string, string>,
+    sortParams: { sort: string; order: string },
+  ): Promise<SearchResult[]> {
+    const url = new URL(SEARCH_API);
+    url.searchParams.set('q', query);
+    url.searchParams.set('per_page', String(Math.min(perPage, 100)));
+    url.searchParams.set('sort', sortParams.sort);
+    url.searchParams.set('order', sortParams.order);
+
     try {
       const response = await request(url.toString(), { headers });
 
       if (response.statusCode === 403) {
-        const body = (await response.body.json()) as GithubSearchResponse;
-        const message = body.message ?? 'rate limit exceeded';
-        throw new Error(
-          `GitHub rate limit exceeded. ${githubToken ? '' : 'Set ' + SECRET_KEYS.GITHUB_TOKEN + ' to raise the limit.'} (${message})`,
-        );
+        // Rate limited — return empty rather than throwing
+        await response.body.text().catch(() => '');
+        return [];
       }
 
       if (response.statusCode !== 200) {
-        throw new Error(`GitHub search failed: HTTP ${response.statusCode}`);
+        await response.body.text().catch(() => '');
+        return [];
       }
 
-      payload = (await response.body.json()) as GithubSearchResponse;
-    } catch (err) {
-      throw new Error(`GitHub topic search failed: ${(err as Error).message}`);
+      const payload = (await response.body.json()) as GithubSearchResponse;
+      const items = payload.items ?? [];
+      return items
+        .filter((item) => !item.archived)
+        .map((item) => this.normalizeResult(item));
+    } catch {
+      return [];
     }
-
-    const items = payload.items ?? [];
-    const results = items
-      .filter((item) => !item.archived)
-      .slice(0, limit)
-      .map((item) => this.normalizeResult(item));
-
-    // Cache for 15 minutes
-    this.cache.set(cacheKey, { results, expiresAt: Date.now() + 15 * 60 * 1000 });
-
-    return results;
   }
 
   /**
