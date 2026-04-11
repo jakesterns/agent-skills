@@ -31,7 +31,22 @@ FAIL|privilege|chmod\s+777|chmod 777 — overly permissive file permissions
 FAIL|privilege|chmod\s+\+s|setuid/setgid bit — privilege escalation
 FAIL|privilege|chown\s+root|chown to root — privilege escalation
 WARN|privilege|chmod\s+\+x|making file executable — review context
-WARN|privilege|eval\s|eval command — review for injection risk
+FAIL|privilege|eval\s|eval in shell — direct code execution risk
+# Node.js specific execution vectors (scripts/ directories, .js/.ts skill files)
+FAIL|privilege|require\s*\(\s*['"]child_process['"]|Node.js child_process require — potential code execution
+FAIL|privilege|from\s+['"]child_process['"]\s+import|Node.js child_process import — potential code execution
+FAIL|privilege|exec\s*\(.*\(|child_process exec() — potential shell injection
+FAIL|privilege|spawn\s*\(.*\(|child_process spawn() — potential shell injection
+FAIL|privilege|execFile\s*\(.*\(|child_process execFile() — potential shell injection
+FAIL|privilege|\.exec\s*\(|\.exec\( — child_process method call — potential code execution
+FAIL|privilege|\.spawn\s*\(|\.spawn\( — child_process method call — potential code execution
+# Python subprocess
+FAIL|privilege|subprocess\s*\.|subprocess module — potential code execution
+FAIL|privilege|os\.system\s*\(|os.system() call — potential shell injection
+FAIL|privilege|os\.popen\s*\(|os.popen() call — potential shell injection
+# PowerShell
+FAIL|privilege|powershell\s+-c|PowerShell execution from command line
+FAIL|privilege|Start-Process\s|powerShell Start-Process — potential code execution
 
 # === DESTRUCTIVE OPERATIONS ===
 FAIL|destructive|rm\s+-rf\s+/|rm -rf from root — destructive operation

@@ -283,7 +283,8 @@ export async function fetchSkillFromGithub(
   // Capture the commit SHA for update detection
   let commitSha: string | undefined;
   try {
-    const cloneDir = join(paths.stagingDir, 'clone');
+    // Use 'repo' — this is where the shallow clone actually lives (line 163 above)
+    const cloneDir = join(paths.stagingDir, 'repo');
     if (existsSync(join(cloneDir, '.git'))) {
       const gitForSha = simpleGit(cloneDir);
       const log = await gitForSha.log({ maxCount: 1 });
