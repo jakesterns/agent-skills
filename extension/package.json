@@ -1,0 +1,262 @@
+{
+  "name": "agent-skills-vscode",
+  "displayName": "Agent Skills Marketplace & Manager",
+  "description": "Browse, security-scan, and install agent skills from SkillsMP, Vercel skills.sh, Anthropic, and GitHub directly inside VS Code.",
+  "version": "0.1.0",
+  "publisher": "jakesterns",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jakesterns/agent-skills"
+  },
+  "homepage": "https://github.com/jakesterns/agent-skills#readme",
+  "bugs": {
+    "url": "https://github.com/jakesterns/agent-skills/issues"
+  },
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=18.0.0"
+  },
+  "categories": [
+    "Other",
+    "AI"
+  ],
+  "keywords": [
+    "agent",
+    "skills",
+    "claude",
+    "claude-code",
+    "copilot",
+    "codex",
+    "ai",
+    "marketplace",
+    "skillsmp",
+    "skills.sh"
+  ],
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agentSkills",
+          "title": "Agent Skills",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "agentSkills": [
+        {
+          "id": "agentSkillsMarketplace",
+          "name": "Marketplace",
+          "icon": "media/sidebar.svg",
+          "contextualTitle": "Agent Skills"
+        },
+        {
+          "id": "agentSkillsInstalled",
+          "name": "Installed",
+          "icon": "media/sidebar.svg",
+          "contextualTitle": "Agent Skills"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "agentSkills.search",
+        "title": "Agent Skills: Search Marketplace",
+        "icon": "$(search)"
+      },
+      {
+        "command": "agentSkills.find",
+        "title": "Agent Skills: Find (Semantic Search)",
+        "icon": "$(search-fuzzy)"
+      },
+      {
+        "command": "agentSkills.installFromUrl",
+        "title": "Agent Skills: Install from GitHub URL",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "agentSkills.installFromPlugin",
+        "title": "Agent Skills: Install from Plugin Command",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "agentSkills.restore",
+        "title": "Agent Skills: Restore from Skillfile",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "agentSkills.lock",
+        "title": "Agent Skills: Lock Skillfile",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "agentSkills.status",
+        "title": "Agent Skills: Show Status",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "agentSkills.uninstall",
+        "title": "Agent Skills: Uninstall Skill",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "agentSkills.openLibraryFolder",
+        "title": "Agent Skills: Open Library Folder",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "agentSkills.refreshMarketplaces",
+        "title": "Agent Skills: Refresh Marketplaces",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "agentSkills.setApiKeys",
+        "title": "Agent Skills: Set API Keys",
+        "icon": "$(key)"
+      },
+      {
+        "command": "agentSkills.refreshInstalled",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "agentSkills.scanOnly",
+        "title": "Agent Skills: Scan Skill (Without Installing)",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "agentSkills.refreshCatalog",
+        "title": "Agent Skills: Refresh Skills Catalog",
+        "icon": "$(database)"
+      },
+      {
+        "command": "agentSkills.scanInstalledSkills",
+        "title": "Agent Skills: Scan All Installed Skills",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "agentSkills.openSkillDetail",
+        "title": "Open Skill Detail",
+        "icon": "$(info)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "agentSkills.search",
+          "when": "view == agentSkillsMarketplace",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agentSkills.refreshMarketplaces",
+          "when": "view == agentSkillsMarketplace",
+          "group": "navigation@2"
+        },
+        {
+          "command": "agentSkills.find",
+          "when": "view == agentSkillsInstalled",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agentSkills.refreshInstalled",
+          "when": "view == agentSkillsInstalled",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "agentSkills.uninstall",
+          "when": "view == agentSkillsInstalled && viewItem == installedSkill",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "agentSkills.refreshInstalled",
+          "when": "false"
+        },
+        {
+          "command": "agentSkills.openSkillDetail",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Agent Skills",
+      "properties": {
+        "agentSkills.libraryRoot": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Override the library root directory. Defaults to `~/.agent-skills/`. Set to a workspace path for per-project libraries."
+        },
+        "agentSkills.enabledMarketplaces": {
+          "type": "array",
+          "default": [
+            "anthropic",
+            "vercel",
+            "skillsmp",
+            "github",
+            "github-catalog"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "anthropic",
+              "vercel",
+              "skillsmp",
+              "github",
+              "github-catalog"
+            ]
+          },
+          "markdownDescription": "Which marketplaces to query when searching."
+        },
+        "agentSkills.backgroundRefresh": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Refresh marketplace results once when VS Code starts."
+        },
+        "agentSkills.backgroundRefreshTtlMinutes": {
+          "type": "number",
+          "default": 60,
+          "minimum": 5,
+          "markdownDescription": "How long cached marketplace results stay fresh, in minutes."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "package": "vsce package --no-dependencies --out agent-skills-vscode-${npm_package_version}.vsix",
+    "publish": "vsce publish --no-dependencies",
+    "lint": "tsc -b tsconfig.host.json tsconfig.webviews.json",
+    "clean": "rimraf dist *.vsix tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@agent-skills/core": "^0.1.0",
+    "@agent-skills/rag": "^0.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.27.0",
+    "esbuild": "^0.21.0",
+    "rimraf": "^5.0.5",
+    "typescript": "^5.4.0"
+  }
+}

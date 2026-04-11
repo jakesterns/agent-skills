@@ -1,0 +1,40 @@
+{
+  "name": "@agent-skills/rag",
+  "version": "0.1.0",
+  "description": "Vector retrieval engine for the agent-skills library: chunking, embedding, indexing, and semantic search over installed skills and references.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./types": {
+      "import": "./dist/types.js",
+      "types": "./dist/types.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@agent-skills/core": "^0.1.0",
+    "@lancedb/lancedb": "^0.5.0",
+    "@xenova/transformers": "^2.17.0",
+    "js-yaml": "^4.1.0",
+    "undici": "^6.10.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.4.0"
+  }
+}

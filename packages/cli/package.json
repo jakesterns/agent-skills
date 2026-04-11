@@ -1,0 +1,30 @@
+{
+  "name": "@agent-skills/cli",
+  "version": "0.1.0",
+  "description": "Command-line interface for agent-skills",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "agent-skills": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "test": "vitest run",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@agent-skills/core": "^0.1.0",
+    "@agent-skills/rag": "^0.1.0",
+    "picocolors": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.4.0"
+  }
+}

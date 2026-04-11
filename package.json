@@ -1,0 +1,33 @@
+{
+  "name": "agent-skills-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Universal agent skills for Claude Code, Codex, Copilot, and more",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jakesterns/agent-skills"
+  },
+  "license": "MIT",
+  "workspaces": [
+    "packages/core",
+    "packages/cli",
+    "packages/rag",
+    "packages/mcp-server",
+    "extension"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "clean": "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo",
+    "cli": "node packages/cli/dist/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.4.0"
+  }
+}

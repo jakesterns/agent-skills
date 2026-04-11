@@ -1,10 +1,21 @@
 {
   "marketplaces": {
     "skillsmp": {
+      "type": "rest-api",
       "api_base": "https://skillsmp.com/api/v1",
       "search_endpoint": "/skills/search",
       "ai_search_endpoint": "/skills/ai-search",
       "auth_env_var": "SKILLSMP_API_KEY"
+    },
+    "anthropic": {
+      "type": "github-scrape"
+    },
+    "vercel": {
+      "type": "vercel-registry"
+    },
+    "github": {
+      "type": "github-scrape",
+      "auth_env_var": "GITHUB_TOKEN"
     }
   },
   "providers": [

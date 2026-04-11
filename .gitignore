@@ -12,3 +12,17 @@ Thumbs.db
 
 # Temporary staging
 /tmp/agent-skills-staging/
+
+# Node monorepo artifacts (Phase 4)
+node_modules/
+packages/*/dist/
+packages/*/tsconfig.tsbuildinfo
+extension/dist/
+extension/node_modules/
+*.vsix
+
+# Vitest
+coverage/
+
+# RAG index (per-machine; created when AGENT_SKILLS_HOME points at the repo during testing)
+/index/

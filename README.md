@@ -6,6 +6,29 @@ Universal skills, prompts, and markdown resources for AI coding agents — desig
 
 A centralized, version-controlled collection of reusable agent skills and reference documents shared across AI coding agent platforms. Skills are provider-agnostic by default with optional platform-specific adaptations.
 
+### Four ways to use this
+
+| | Description | Best for |
+| --- | --- | --- |
+| 🧩 **[VS Code extension](extension/)** | Browse, scan, install, and **semantically search** skills inside VS Code | Day-to-day discovery and installation |
+| ⚡ **[TypeScript CLI](packages/cli/)** | `npx agent-skills` binary that wraps the same install pipeline | CI, scripting, automation |
+| 🔌 **[MCP server](packages/mcp-server/)** | Cross-vendor `find_skill` tool for Claude Code, Codex, Cursor, Cline, and any MCP host | Letting external agents discover skills semantically |
+| 🐚 **[Bash CLI](scripts/install-skill.sh)** | Original `scripts/install-skill.sh` reference implementation | Minimal environments, audit/reference |
+
+All four read and write the same `~/.agent-skills/skills.json` manifest. Mix and match freely. See the [migration guide](docs/migration-bash-to-typescript.md) for details on switching between them.
+
+### Semantic skill discovery (Phase 7)
+
+Once your library grows past a few dozen skills, finding the right one for a task becomes a problem. Phase 7 ships a RAG-powered retrieval system that solves this:
+
+- **CLI**: `agent-skills find "review my typescript pull request"` returns ranked, semantically matching skills in milliseconds
+- **VS Code extension**: open the **Find** panel from the Installed view's nav bar
+- **MCP server**: any MCP-capable agent (Claude Code, Codex, Cursor, Cline) can call `find_skill` directly via stdio
+
+Embeddings run **entirely on your machine** with `all-MiniLM-L6-v2` (22 MB local model) by default. Power users can drop an `OPENAI_API_KEY` or `VOYAGE_API_KEY` into the SecretStorage backend for higher-quality cloud embeddings (~$0.01 to index 500 skills).
+
+The local index lives at `~/.agent-skills/index/` and is auto-updated on every install. See the [MCP server README](packages/mcp-server/README.md) for cross-vendor setup snippets.
+
 ### Supported Providers
 
 | Provider | Integration Guide | Status |

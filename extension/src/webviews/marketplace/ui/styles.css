@@ -1,0 +1,340 @@
+/**
+ * Marketplace webview styles.
+ *
+ * Layout: a sticky header with search + filter row, then a vertical scroll
+ * area of result cards. Cards are full-width on narrow panels and switch
+ * to a 2-column grid above 700px so the panel feels usable both as a side
+ * panel and a full editor tab.
+ */
+
+.marketplace-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 16px;
+  gap: 12px;
+}
+
+.marketplace-header {
+  flex-shrink: 0;
+}
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.search-bar input[type='search'] {
+  flex: 1;
+}
+
+.adapter-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.adapter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  background-color: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  border: 1px solid transparent;
+}
+
+.adapter-pill.ok {
+  background-color: var(--vscode-badge-background);
+}
+
+.adapter-pill.failed {
+  background-color: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+  color: var(--vscode-inputValidation-errorForeground, #f44747);
+}
+
+.adapter-pill.active {
+  border-color: var(--vscode-focusBorder);
+}
+
+.adapter-pill-name {
+  text-transform: lowercase;
+}
+
+.adapter-pill-count {
+  opacity: 0.7;
+}
+
+.error-banner {
+  padding: 10px 14px;
+  border-radius: 2px;
+  background-color: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+  color: var(--vscode-inputValidation-errorForeground);
+}
+
+.marketplace-results {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+@media (min-width: 700px) {
+  .marketplace-results {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.empty-state,
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: var(--vscode-descriptionForeground);
+  text-align: center;
+  grid-column: 1 / -1;
+}
+
+.loading-state {
+  flex-direction: row;
+  gap: 12px;
+}
+
+/* Result cards */
+.result-card {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+  padding: 14px;
+  background-color: var(--vscode-editorWidget-background);
+  transition: border-color 0.15s ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.result-card:hover {
+  border-color: var(--vscode-focusBorder);
+}
+
+.result-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.result-card-marketplace {
+  text-transform: uppercase;
+  color: var(--vscode-descriptionForeground);
+  letter-spacing: 0.5px;
+}
+
+.result-card-stars {
+  margin-left: auto;
+  color: var(--vscode-charts-yellow, #dcdcaa);
+  font-weight: 600;
+}
+
+.result-card-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.result-card-description {
+  margin: 0;
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+  line-height: 1.4;
+}
+
+.result-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background-color: var(--vscode-textBlockQuote-background);
+  color: var(--vscode-foreground);
+}
+
+.result-card-repo {
+  font-size: 11px;
+  color: var(--vscode-textLink-foreground);
+  word-break: break-all;
+}
+
+.result-card-also {
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+  font-style: italic;
+}
+
+.result-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.result-card-actions select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Filter panel ── */
+
+.filter-panel {
+  flex-shrink: 0;
+  border: 1px solid var(--vscode-panel-border, #333);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.filter-panel-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-sideBar-background, transparent);
+}
+
+.filter-panel-toggle:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.filter-panel-icon {
+  font-size: 10px;
+  width: 12px;
+}
+
+.filter-panel-label {
+  font-weight: 600;
+}
+
+.filter-panel-stats {
+  margin-left: auto;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+}
+
+.filter-clear-btn {
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--vscode-button-secondaryBackground, #555);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+}
+
+.filter-clear-btn:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 10px 6px;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  border-radius: 10px;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+}
+
+.filter-chip-remove {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0;
+  line-height: 1;
+}
+
+.filter-panel-body {
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--vscode-panel-border, #333);
+}
+
+.filter-row {
+  margin-bottom: 8px;
+}
+
+.filter-row-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vscode-descriptionForeground);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.filter-field select {
+  width: 100%;
+}
+
+.filter-multi-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  max-height: 100px;
+  overflow-y: auto;
+}
+
+.filter-multi-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filter-multi-option input {
+  margin: 0;
+}

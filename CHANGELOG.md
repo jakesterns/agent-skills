@@ -7,7 +7,109 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### Added — Phase 7: RAG-powered semantic skill discovery
+
+#### `packages/rag` workspace
+
+A new TypeScript library that owns the entire retrieval engine. Layered architecture so the rest of the codebase stays agnostic about embedding backends and vector stores.
+
+- **`types.ts`** — `EmbeddingProvider`, `ChunkInput`, `ChunkRecord`, `RagIndex`, `SearchOptions`, `SearchResult`, `ResolvedTier` interfaces
+- **`chunker.ts`** — header-based markdown splitting with sentence-boundary fallback. Configurable chunk size (default 512 tokens) and overlap (default 50). Frontmatter is parsed and flattened into the first chunk so YAML metadata gets embedded alongside the body
+- **`embeddings/local.ts`** — `LocalEmbeddingProvider` wrapping `@xenova/transformers` + `all-MiniLM-L6-v2` (22 MB model, 384-dim, runs in pure Node, lazy load on first use)
+- **`embeddings/openai.ts`** — `OpenAiEmbeddingProvider` for `text-embedding-3-small` (1536-dim) with batched API calls and clean error mapping
+- **`embeddings/voyage.ts`** — `VoyageEmbeddingProvider` for `voyage-3` (1024-dim, Anthropic's recommended embedding partner)
+- **`embeddings/provider.ts`** — `resolveTier()` and `createEmbeddingProvider()` factory implementing the layered fallback (voyage → openai → local)
+- **`store.ts`** — LanceDB wrapper with `openStore()`, `addRecords()` (upsert via `mergeInsert`), `removeBy()`, `search()` (cosine similarity), `dropAll()`, `count()`, dimensionality drift detection
+- **`indexer.ts`** — `RagIndexImpl` orchestrator implementing the public `RagIndex` interface (`indexSkill`, `indexReference`, `removeSkill`, `removeReference`, `findSkills`, `reindexAll`, `chunkCount`, `close`)
+
+#### `packages/core` integration (no breaking changes)
+
+- `RagConfig` interface added to `types.ts` with optional `rag?: RagConfig` field on `MarketplacesConfigFile`
+- `LibraryPaths` gains an `indexDir` field, always derived as `<libraryRoot>/index/`
+- `loadMarketplaceConfig()` hydrates `DEFAULT_RAG_CONFIG` so existing config files keep working
+- `OPENAI_API_KEY` and `VOYAGE_API_KEY` added to `SECRET_KEYS`
+- `runInstallPipeline` accepts an optional `ragIndex?: InstallTimeIndexer` (deliberately wide interface so core never imports rag) and runs Stage 8b indexing after `linkProviders`
+- Indexing failures are caught and reported via `onProgress` — they never block installs
+
+#### `packages/cli` find command
+
+- New `agent-skills find <query>` command with `--limit`, `--type`, `--min-score`, `--reindex` flags
+- Color-coded score badges (green ≥70%, yellow ≥50%, dim otherwise)
+- Lazy `getRagIndex()` factory in `ragHelper.ts` so commands that don't need retrieval (`list`, `status`, `lock`) don't pay the cold-start cost
+- Install command constructs the index and passes it to the pipeline; uninstall removes the skill's chunks after success
+
+#### `extension` Phase 7 wiring
+
+- New `Agent Skills: Find (Semantic Search)` command opens a React webview for natural-language skill discovery
+- Find webview shows ranked results with score bars, matched chunk excerpts, and one-click "open skill.md" / "copy path" actions
+- New `RuntimePanel` component handles the three states: runtime not installed, index empty, ready to search
+- New `ragRuntimeInstaller.ts` installs `@xenova/transformers` and `@lancedb/lancedb` into `globalStorageUri/rag-runtime/` (~120 MB, one-time, prompt-based opt-in)
+- New `ragBootstrap.ts` runs at activation to detect empty index + offer bulk reindex inside a withProgress notification
+- `ExtensionState` gains lazy `getRagIndex()`, `getRagIndexError()`, `resetRagIndex()`, and `onRagIndexReady` event emitter
+- esbuild config marks `@xenova/transformers`, `onnxruntime-node`, `@lancedb/lancedb`, and `sharp` as externals so the bundle stays at ~600 KB
+- Two independent `globalState` decline flags (`agentSkills.ragRuntime.declined`, `agentSkills.ragBootstrap.declined`) so users can opt out cleanly
+- Find button added to the Installed tree view's nav bar
+
+#### `packages/mcp-server` (NEW workspace)
+
+- MCP stdio server published as `@agent-skills/mcp-server` with a `bin` field so any agent can spawn it via `npx -y @agent-skills/mcp-server`
+- Single tool: **`find_skill(query, limit?, type?)`** — semantic search over the local library, returns markdown-formatted ranked results
+- Lazy `RagIndex` initialization so server cold-start is fast and the model only loads on the first tool call
+- Per-agent setup snippets in `packages/mcp-server/README.md` for Claude Code, Codex CLI, Cursor, Cline, Gemini CLI, and generic stdio hosts
+- Reads the same `~/.agent-skills/` library that all the other tools share — agents can semantically search what was installed via the extension or CLI
+
+#### Phase 7 documentation
+
+- Extension README expanded with the "Semantic search over installed skills" feature section
+- Extension CHANGELOG split into `[Unreleased]` Phase 7 entries and `[0.1.0]` Phase 4 release notes
+- Root README upgraded from "Three ways to use this" to "Four ways to use this" with the new MCP server row
+- Root CHANGELOG (this file) expanded with full Phase 7 inventory
+- Migration guide updated with the on-demand runtime install path and per-agent MCP setup pointers
+
+### Added — Phase 4: TypeScript stack and VS Code extension
+
+#### npm workspaces monorepo
+
+- Root `package.json` with workspaces: `packages/core`, `packages/cli`, `extension`
+- Shared `tsconfig.base.json` and per-package configs
+
+#### `@agent-skills/core` library
+
+TypeScript port of all bash logic.
+
+- `types.ts`, `config.ts`, `manifest.ts` foundation modules
+- `secrets.ts` with `SecretBackend` interface, `EnvSecretBackend`, `MemorySecretBackend`, `CompositeSecretBackend`
+- `fetch.ts` (sparse git checkout via `simple-git`), `scan.ts` (frontmatter + content patterns + GitHub provenance), `transform.ts` (`SKILL.md` → `skill.md` with proper YAML round-tripping), `categorize.ts` (deterministic scoring engine), `install.ts`, `linkProviders.ts`, `references.ts`, `skillfile.ts`, `pipeline.ts`
+- Four marketplace adapters: `skillsmp.ts`, `vercel.ts`, `anthropic.ts`, `github.ts`
+- `meta.ts` orchestrator runs adapters in parallel, dedupes by repo, ranks by trust tier
+
+#### `@agent-skills/cli` package
+
+`npx agent-skills` binary.
+
+- Commands: `search`, `list`, `status`, `lock`, `install` (--github / --plugin), `install-reference`, `uninstall`, `uninstall-reference`, `help`
+- Uses `EnvSecretBackend` for CI/headless contexts
+
+#### `agent-skills-vscode` extension
+
+- Activity bar entry with Marketplace and Installed tree views
+- Three React webviews bundled by esbuild: marketplace search, skill detail, scan report
+- 14 commands wired through the command palette
+- Background marketplace refresh on activation, cached for 60 minutes
+- Native OS keychain credentials via VS Code SecretStorage
+- Theme-aware styling using `--vscode-*` CSS variables (light/dark/high-contrast)
+
+#### CI
+
+- GitHub Actions workflow building all three packages, type-checking the extension, smoke-testing the CLI, packaging a `.vsix` artifact
+
+#### Documentation
+
+- Extension README and CHANGELOG (marketplace listing copy)
+- [Migration guide](docs/migration-bash-to-typescript.md) for bash CLI users
+- Updated root README to advertise all three usage paths
+
+### Phase 1-3 (still tracked here)
 
 - Initial repository architecture and scaffolding
 - `skills.json` manifest for programmatic skill discovery

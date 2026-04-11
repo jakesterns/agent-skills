@@ -1,0 +1,55 @@
+# Source — bundled into dist/ by esbuild, not shipped
+src/**
+**/*.ts
+**/*.tsx
+**/*.map
+**/*.tsbuildinfo
+
+# Build configuration — not needed in the published package
+.vscode/**
+.vscode-test/**
+.gitignore
+.eslintrc.json
+esbuild.mjs
+tsconfig.json
+tsconfig.host.json
+tsconfig.webviews.json
+
+# Local development clutter
+**/.git/**
+
+# node_modules — esbuild inlines everything pure-JS into dist/extension.js
+# and dist/webviews/*.js, so most of node_modules is unnecessary. The
+# Phase 7 native deps are the exception: they ship .node binaries that
+# can't be bundled and have to be loaded at runtime via require().
+node_modules/**
+
+# Phase 7 RAG runtime dependencies (loaded at runtime via require())
+!node_modules/@xenova/**
+!node_modules/onnxruntime-node/**
+!node_modules/onnxruntime-common/**
+!node_modules/@lancedb/**
+!node_modules/apache-arrow/**
+# Apache Arrow is a transitive dep of @lancedb that lancedb actually
+# requires at runtime — without it the native module fails to initialize.
+
+# Tokenizer / model loading transitive deps used by @xenova/transformers
+!node_modules/@huggingface/**
+
+# Don't ship dev dependencies or .map files inside the kept node_modules
+node_modules/**/*.map
+node_modules/**/test/**
+node_modules/**/tests/**
+node_modules/**/.bin/**
+node_modules/**/CHANGELOG.md
+node_modules/**/CHANGES.md
+node_modules/**/HISTORY.md
+node_modules/**/.github/**
+
+# Keep these in the package
+!dist/**
+!media/**
+!README.md
+!CHANGELOG.md
+!LICENSE
+!package.json

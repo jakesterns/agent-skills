@@ -1,0 +1,160 @@
+/**
+ * messages.ts — Webview ↔ extension message protocol types
+ *
+ * Each webview defines its own discriminated unions of inbound and outbound
+ * messages. The base protocol is just the shape of the message envelope:
+ * a `type` discriminator string and an arbitrary payload. Specific webviews
+ * extend the union types below.
+ *
+ * The protocol is intentionally type-only — both the extension host and the
+ * React UIs import these types but the runtime communication is just JSON
+ * via vscode's postMessage / onDidReceiveMessage APIs.
+ */
+
+import type {
+  CategorizationResult,
+  InstallResult,
+  MetaSearchReport,
+  MetaSearchResult,
+  ProvenanceReport,
+  ScanReport,
+  SkillCategory,
+} from '@agent-skills/core';
+
+// ============================================================
+// Marketplace search webview
+// ============================================================
+
+/** Active search filters from the FilterPanel */
+export interface SearchFilters {
+  tools?: string[];
+  roles?: string[];
+  functionality?: string[];
+  methodology?: string[];
+  vendorOnly?: boolean;
+  vendor?: string;
+  badges?: string[];
+  excludeBadges?: string[];
+  sortBy?: string;
+}
+
+/** Available filter options (populated from catalog) */
+export interface FilterOptions {
+  tools: string[];
+  roles: string[];
+  functionality: string[];
+  methodology: string[];
+  vendors: string[];
+  badges: string[];
+  sortOptions: ReadonlyArray<{ key: string; label: string }>;
+  totalEntries: number;
+  vendorEntries: number;
+}
+
+/** Messages the marketplace UI sends to the extension host */
+export type MarketplaceToExt =
+  | { type: 'ready' }
+  | { type: 'search'; query: string; filters?: SearchFilters }
+  | { type: 'refreshAll' }
+  | { type: 'openSkillDetail'; result: MetaSearchResult }
+  | { type: 'install'; result: MetaSearchResult; category: string };
+
+/** Messages the extension host sends to the marketplace UI */
+export type ExtToMarketplace =
+  | {
+      type: 'init';
+      cache: MetaSearchReport | null;
+      categories: SkillCategory[];
+      enabledMarketplaces: string[];
+      filterOptions: FilterOptions | null;
+    }
+  | { type: 'searchStart'; query: string }
+  | { type: 'searchResults'; report: MetaSearchReport }
+  | { type: 'searchError'; error: string };
+
+// ============================================================
+// Skill detail webview
+// ============================================================
+
+export type SkillDetailToExt =
+  | { type: 'ready' }
+  | { type: 'scan' }
+  | { type: 'install'; category: string; subcategory?: string; providers: string[] }
+  | { type: 'cancel' };
+
+export type ExtToSkillDetail =
+  | {
+      type: 'init';
+      result: MetaSearchResult;
+      categories: SkillCategory[];
+      defaultProviders: string[];
+    }
+  | { type: 'scanStarted' }
+  | { type: 'scanComplete'; scanReport: ScanReport; provenanceReport: ProvenanceReport }
+  | { type: 'installStarted' }
+  | { type: 'installProgress'; message: string; percent: number }
+  | { type: 'installComplete'; result: InstallResult }
+  | { type: 'categorizationPreview'; result: CategorizationResult };
+
+// ============================================================
+// Scan report webview
+// ============================================================
+
+export type ScanReportToExt = { type: 'ready' } | { type: 'close' };
+
+export type ExtToScanReport = {
+  type: 'init';
+  scanReport: ScanReport;
+  provenanceReport: ProvenanceReport;
+  skillName: string;
+  source: string;
+};
+
+// ============================================================
+// Find webview (Phase 7 RAG)
+// ============================================================
+
+/**
+ * One result row served to the find UI. This is the SearchResult shape
+ * from @agent-skills/rag, but the messages module avoids importing the
+ * rag package directly to keep the type-only message file lightweight.
+ */
+export interface FindResultRow {
+  type: 'skill' | 'reference';
+  name: string;
+  category: string;
+  subcategory: string;
+  installPath: string;
+  score: number;
+  matchedChunk: string;
+}
+
+/** Snapshot of the RAG runtime status used by the empty-state UI */
+export interface FindRuntimeStatus {
+  /** True if the runtime native packages are installed and the index is ready */
+  ready: boolean;
+  /** Total chunk count in the index, undefined if the runtime isn't ready */
+  chunkCount?: number;
+  /** Embedding model id currently active */
+  embeddingModel?: string;
+  /** Free-form reason the runtime isn't usable */
+  reason?: string;
+}
+
+export type FindToExt =
+  | { type: 'ready' }
+  | { type: 'search'; query: string; limit: number; typeFilter: 'skill' | 'reference' | 'any' }
+  | { type: 'reindex' }
+  | { type: 'installRuntime' }
+  | { type: 'openSkill'; installPath: string }
+  | { type: 'copyPath'; installPath: string };
+
+export type ExtToFind =
+  | { type: 'init'; status: FindRuntimeStatus }
+  | { type: 'searchStart' }
+  | { type: 'searchResults'; results: FindResultRow[]; query: string }
+  | { type: 'searchError'; error: string }
+  | { type: 'reindexStart' }
+  | { type: 'reindexComplete'; indexed: number; failed: number }
+  | { type: 'reindexError'; error: string }
+  | { type: 'runtimeStatus'; status: FindRuntimeStatus };
