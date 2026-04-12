@@ -73,15 +73,15 @@ function configureClaudeCode(paths: LibraryPaths, extensionPath: string): void {
   const claudeMdPath = join(claudeDir, 'CLAUDE.md');
   const claudeMdContent = generateClaudeMd(paths);
 
-  // Only write if not present or if our marker is missing
-  if (!existsSync(claudeMdPath)) {
-    writeFileSync(claudeMdPath, claudeMdContent, 'utf8');
-  } else {
+  // Only write/append if our marker is not already present
+  if (existsSync(claudeMdPath)) {
     const existing = readFileSync(claudeMdPath, 'utf8');
     if (!existing.includes('<!-- agent-skills-bridge -->')) {
-      // Append to existing CLAUDE.md
-      writeFileSync(claudeMdPath, existing + '\n\n' + claudeMdContent, 'utf8');
+      writeFileSync(claudeMdPath, existing.trimEnd() + '\n\n' + claudeMdContent, 'utf8');
     }
+    // If marker already present, do nothing — don't duplicate
+  } else {
+    writeFileSync(claudeMdPath, claudeMdContent, 'utf8');
   }
 }
 
@@ -119,8 +119,9 @@ function configureCodexCli(extensionPath: string): void {
   if (existsSync(configPath)) {
     const existing = readFileSync(configPath, 'utf8');
     if (existing.includes('agent-skills')) return; // Already configured
-    // Append MCP server config
-    const tomlEntry = `\n[[mcp_servers]]\nname = "agent-skills"\ncommand = "${mcpCmd.command}"\nargs = ${JSON.stringify(mcpCmd.args)}\n`;
+    // Append MCP server config using Codex's [mcp_servers.name] table format
+    const argsToml = mcpCmd.args.map((a) => `"${a}"`).join(', ');
+    const tomlEntry = `\n[mcp_servers.agent-skills]\ncommand = "${mcpCmd.command}"\nargs = [${argsToml}]\n`;
     writeFileSync(configPath, existing + tomlEntry, 'utf8');
   }
 }
