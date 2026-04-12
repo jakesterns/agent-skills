@@ -67,8 +67,13 @@ function configureClaudeCode(paths: LibraryPaths, extensionPath: string): void {
   const mcpCmd = getMcpServerCommand(extensionPath);
   const mcpServers = (settings.mcpServers ?? {}) as Record<string, unknown>;
 
-  // Only add if not already configured
-  if (!mcpServers['agent-skills']) {
+  // Always update the MCP server path to match the current extension version.
+  // This handles extension upgrades where the path changes (e.g. v0.3.2 → v0.3.3).
+  const existing = mcpServers['agent-skills'] as Record<string, unknown> | undefined;
+  const needsUpdate = !existing
+    || JSON.stringify((existing as any).args) !== JSON.stringify(mcpCmd.args);
+
+  if (needsUpdate) {
     mcpServers['agent-skills'] = {
       command: mcpCmd.command,
       args: mcpCmd.args,
@@ -125,12 +130,14 @@ function configureCodexCli(extensionPath: string): void {
   const mcpCmd = getMcpServerCommand(extensionPath);
 
   if (existsSync(configPath)) {
-    const existing = readFileSync(configPath, 'utf8');
-    if (existing.includes('agent-skills')) return; // Already configured
-    // Append MCP server config using Codex's [mcp_servers.name] table format
+    let existing = readFileSync(configPath, 'utf8');
+    // Remove old agent-skills entry if present, then re-add with current path
+    if (existing.includes('[mcp_servers.agent-skills]')) {
+      existing = existing.replace(/\n?\[mcp_servers\.agent-skills\][^\[]*/, '');
+    }
     const argsToml = mcpCmd.args.map((a) => `"${a}"`).join(', ');
     const tomlEntry = `\n[mcp_servers.agent-skills]\ncommand = "${mcpCmd.command}"\nargs = [${argsToml}]\n`;
-    writeFileSync(configPath, existing + tomlEntry, 'utf8');
+    writeFileSync(configPath, existing.trimEnd() + '\n' + tomlEntry, 'utf8');
   }
 }
 
@@ -150,9 +157,13 @@ function configureGeminiCli(extensionPath: string): void {
     }
   } catch { /* start fresh */ }
 
+  const mcpCmd = getMcpServerCommand(extensionPath);
   const servers = (config.servers ?? {}) as Record<string, unknown>;
-  if (!servers['agent-skills']) {
-    const mcpCmd = getMcpServerCommand(extensionPath);
+  const existingGemini = servers['agent-skills'] as Record<string, unknown> | undefined;
+  const geminiNeedsUpdate = !existingGemini
+    || JSON.stringify((existingGemini as any).args) !== JSON.stringify(mcpCmd.args);
+
+  if (geminiNeedsUpdate) {
     servers['agent-skills'] = {
       command: mcpCmd.command,
       args: mcpCmd.args,
