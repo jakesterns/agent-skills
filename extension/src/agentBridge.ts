@@ -29,13 +29,21 @@ import type { LibraryPaths } from '@agent-skills/core';
 // ============================================================
 
 function getMcpServerCommand(extensionPath: string): { command: string; args: string[] } {
-  // Check if the MCP server dist exists in the extension's parent repo
-  const localPath = join(extensionPath, '..', 'packages', 'mcp-server', 'dist', 'index.js');
-  if (existsSync(localPath)) {
-    return { command: 'node', args: [localPath] };
+  // The MCP server is bundled inside the extension's dist/ directory
+  // as mcp-server.js. This works for all users regardless of whether
+  // @agent-skills/mcp-server is published to npm.
+  const bundledPath = join(extensionPath, 'dist', 'mcp-server.js');
+  if (existsSync(bundledPath)) {
+    return { command: 'node', args: [bundledPath] };
   }
 
-  // Fall back to npx (for when @agent-skills/mcp-server is published)
+  // Dev mode: check the repo's packages/mcp-server/dist/
+  const devPath = join(extensionPath, '..', 'packages', 'mcp-server', 'dist', 'index.js');
+  if (existsSync(devPath)) {
+    return { command: 'node', args: [devPath] };
+  }
+
+  // Last resort: npx (for when @agent-skills/mcp-server is published)
   return { command: 'npx', args: ['-y', '@agent-skills/mcp-server'] };
 }
 

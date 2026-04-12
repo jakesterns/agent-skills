@@ -136,6 +136,27 @@ const webviewConfig = {
 // Run
 // ============================================================
 
+/**
+ * MCP server — standalone bundle shipped inside the .vsix so the extension
+ * can point Claude Code, Codex, Gemini, Cline at a local server without
+ * requiring `npm publish` of @agent-skills/mcp-server.
+ */
+const mcpServerEntry = '../packages/mcp-server/src/index.ts';
+/** @type {esbuild.BuildOptions} */
+const mcpServerConfig = {
+  entryPoints: [mcpServerEntry],
+  bundle: true,
+  outfile: 'dist/mcp-server.js',
+  external: [...NATIVE_EXTERNALS],
+  format: 'cjs',
+  platform: 'node',
+  target: 'node18',
+  sourcemap: false,
+  minify,
+  treeShaking: true,
+  logLevel: 'info',
+};
+
 const hasWebviews = Object.keys(webviewEntries).length > 0;
 
 if (watch) {
@@ -150,6 +171,12 @@ if (watch) {
   await esbuild.build(extensionConfig);
   if (hasWebviews) {
     await esbuild.build(webviewConfig);
+  }
+  // Bundle the MCP server as a standalone file
+  try {
+    await esbuild.build(mcpServerConfig);
+  } catch (err) {
+    console.warn('[esbuild] MCP server bundle skipped:', err.message);
   }
   console.log('[esbuild] build complete');
 }
