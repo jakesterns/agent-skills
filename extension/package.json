@@ -1,8 +1,8 @@
 {
   "name": "agent-skills-vscode",
   "displayName": "Agent Skills Marketplace & Manager",
-  "description": "Browse 2,499+ official vendor skills, search 91K+ community skills, and install with security scanning. Supports 16 embedding backends, GitHub OAuth, quality badges, and rich filters by tool, role, topic, and vendor.",
-  "version": "0.2.2",
+  "description": "Browse 2,499+ official vendor skills, search 91K+ community skills, scaffold new skills with AI, and install with security scanning. Features a graphical settings panel, Skillfile editor, skill builder (from templates, descriptions, or docs), 16 embedding backends, GitHub OAuth, quality badges, and rich filters.",
+  "version": "0.3.0",
   "publisher": "jakesterns",
   "repository": {
     "type": "git",
@@ -143,6 +143,36 @@
         "command": "agentSkills.scanInstalledSkills",
         "title": "Agent Skills: Scan All Installed Skills",
         "icon": "$(shield)"
+      },
+      {
+        "command": "agentSkills.checkForUpdates",
+        "title": "Agent Skills: Check for Updates",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "agentSkills.createFromTemplate",
+        "title": "Agent Skills: Create Skill (from template)",
+        "icon": "$(file-add)"
+      },
+      {
+        "command": "agentSkills.createFromDescription",
+        "title": "Agent Skills: Create Skill (from description)",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "agentSkills.createFromDocs",
+        "title": "Agent Skills: Create Skill (from docs)",
+        "icon": "$(book)"
+      },
+      {
+        "command": "agentSkills.openSettings",
+        "title": "Agent Skills: Settings",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "agentSkills.openSkillfileEditor",
+        "title": "Agent Skills: Edit Skillfile",
+        "icon": "$(list-ordered)"
       },
       {
         "command": "agentSkills.openSkillDetail",

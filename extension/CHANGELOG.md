@@ -4,6 +4,60 @@ All notable changes to the Agent Skills VS Code extension are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] — 2026-04-12
+
+### Added
+
+#### Skill Builder (Phase 8)
+
+- **Create Skill (from template)** — pick from 9 built-in templates (code review, test generator, deployment, integration, documentation, security audit, migration, linter, generic), enter name and description, review and install
+- **Create Skill (from description)** — describe what the skill should do in natural language, LLM generates the full skill body via vscode.lm (Copilot, BYOK models)
+- **Create Skill (from docs)** — paste CLI `--help` output, README sections, or API docs, LLM extracts actionable instructions into a skill
+- All three flows open the generated `skill.md` in the editor for review before installing
+- CLI: `agent-skills create --name=X --category=Y --template=Z` with `--list-templates` option
+
+#### Settings Webview (Phase 6.3)
+
+- Graphical settings panel replacing the QuickPick menu
+- GitHub Account section with one-click OAuth sign-in/sign-out and rate limit display
+- Embedding Providers section (10 cloud providers) with inline Set/Update/Clear and status badges
+- Enterprise / Cloud section (Azure OpenAI, Cloudflare Workers AI)
+- Local Inference section (Ollama, LM Studio)
+- Marketplace APIs section (SkillsMP)
+
+#### Skillfile Editor Webview (Phase 6.4)
+
+- Visual table of all Skillfile entries with status icons (OK, PEND, FAIL, DRIFT)
+- Status summary pills showing installed/pending/failed/drifted counts
+- Add entries via source + flags form
+- Remove entries with one-click button
+- "Restore Pending" button to install all pending entries at once
+- Per-entry Install button for selective restoration
+- "Open Raw Skillfile" to edit the text file directly
+
+#### CLI Parity (Phase 6.2)
+
+- `agent-skills update` — check all installed skills for upstream changes
+- `agent-skills update --all` — apply all safe updates (skips locally modified skills)
+- `agent-skills update --force` — update even locally modified skills
+- `agent-skills restore` — install all entries from the Skillfile
+- `agent-skills scan` — security scan all installed skills
+- `agent-skills create` — scaffold new skills from templates
+
+#### Extension Commands
+
+- `Agent Skills: Check for Updates` — shows update status in output channel
+- `Agent Skills: Settings` — opens graphical settings panel
+- `Agent Skills: Edit Skillfile` — opens visual Skillfile editor
+- `Agent Skills: Create Skill (from template / description / docs)` — three skill creation flows
+
+## [0.2.2] — 2026-04-11
+
+### Changed
+
+- Extension description updated to reflect current feature set
+- CHANGELOG rewritten with proper entries for all versions
+
 ## [0.2.1] — 2026-04-11
 
 ### Security

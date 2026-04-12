@@ -24,7 +24,15 @@ import { commandSearch } from './search.js';
 import { commandOpenLibraryFolder, commandSetApiKeys } from './settings.js';
 import { commandStatus } from './status.js';
 import { commandUninstall } from './uninstall.js';
+import { commandCheckForUpdates } from './update.js';
+import {
+  commandCreateFromTemplate,
+  commandCreateFromDescription,
+  commandCreateFromDocs,
+} from './createSkill.js';
 import { commandRefreshCatalog } from './refreshCatalog.js';
+import { commandOpenSettings } from './openSettings.js';
+import { commandOpenSkillfileEditor } from './openSkillfileEditor.js';
 import { commandScanInstalledSkills } from './scanTree.js';
 import { getOrCreateOutputChannel } from './outputChannel.js';
 import { setCachedContext } from './contextHolder.js';
@@ -68,6 +76,12 @@ export function registerCommands(
     { id: 'agentSkills.setApiKeys', handler: () => commandSetApiKeys(state) },
     { id: 'agentSkills.refreshCatalog', handler: () => commandRefreshCatalog(state) },
     { id: 'agentSkills.scanInstalledSkills', handler: () => commandScanInstalledSkills(state) },
+    { id: 'agentSkills.checkForUpdates', handler: () => commandCheckForUpdates(state) },
+    { id: 'agentSkills.createFromTemplate', handler: () => commandCreateFromTemplate(state) },
+    { id: 'agentSkills.createFromDescription', handler: () => commandCreateFromDescription(state) },
+    { id: 'agentSkills.createFromDocs', handler: () => commandCreateFromDocs(state) },
+    { id: 'agentSkills.openSettings', handler: () => commandOpenSettings(state) },
+    { id: 'agentSkills.openSkillfileEditor', handler: () => commandOpenSkillfileEditor(state) },
     {
       id: 'agentSkills.openSkillFile',
       handler: (...args) => commandOpenSkillFile(state, args[0] as never),

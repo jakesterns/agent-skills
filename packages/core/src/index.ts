@@ -15,6 +15,7 @@ export * from './fetch.js';
 export * from './scan.js';
 export * from './scanTree.js';
 export * from './updates.js';
+export * from './scaffold.js';
 export * from './transform.js';
 export * from './categorize.js';
 export * from './install.js';

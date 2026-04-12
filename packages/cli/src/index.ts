@@ -30,8 +30,12 @@ import { runList } from './commands/list.js';
 import { runLock } from './commands/lock.js';
 import { runSearch } from './commands/search.js';
 import { runStatus } from './commands/status.js';
+import { runRestore } from './commands/restore.js';
+import { runScan } from './commands/scan.js';
 import { runUninstall } from './commands/uninstall.js';
 import { runUninstallReference } from './commands/uninstall-reference.js';
+import { runUpdate } from './commands/update.js';
+import { runCreate } from './commands/create.js';
 
 async function main(): Promise<number> {
   const argv = process.argv.slice(2);
@@ -78,6 +82,18 @@ async function main(): Promise<number> {
 
       case 'uninstall-reference':
         return await runUninstallReference(paths, rest);
+
+      case 'update':
+        return await runUpdate(paths, rest);
+
+      case 'restore':
+        return await runRestore(paths, rest);
+
+      case 'scan':
+        return await runScan(paths, rest);
+
+      case 'create':
+        return await runCreate(paths, rest);
 
       default:
         console.error(`Unknown command: ${command}`);

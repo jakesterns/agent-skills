@@ -15,6 +15,9 @@ COMMANDS:
   install-reference <url> --topic=<topic>   Install a reference markdown file
   uninstall <name>                          Remove an installed skill
   uninstall-reference <name>                Remove an installed reference
+  update [--all] [--force] [<name>]         Check for and apply skill updates
+  restore [--force]                         Install all entries from Skillfile
+  scan                                      Scan all installed skills for security issues
   help                                      Show this help
 
 SEARCH OPTIONS:

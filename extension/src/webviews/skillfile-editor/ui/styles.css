@@ -1,0 +1,125 @@
+.skillfile-app {
+  padding: 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.skillfile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.skillfile-header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.skillfile-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.status-summary {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.add-entry-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 10px;
+  border: 1px solid var(--vscode-panel-border, #333);
+  border-radius: 4px;
+}
+
+.add-entry-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.skillfile-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.skillfile-table th {
+  text-align: left;
+  padding: 6px 10px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--vscode-descriptionForeground);
+  border-bottom: 1px solid var(--vscode-panel-border, #333);
+}
+
+.skillfile-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--vscode-panel-border, #222);
+}
+
+.skillfile-table tr:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.name-cell {
+  font-weight: 600;
+}
+
+.path-cell code {
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.actions-cell {
+  white-space: nowrap;
+  display: flex;
+  gap: 4px;
+}
+
+button.small {
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+tr.status-pend {
+  opacity: 0.8;
+}
+
+tr.status-fail td {
+  color: var(--vscode-errorForeground);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.loading-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.error-banner {
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  background: var(--vscode-inputValidation-errorBackground);
+  border: 1px solid var(--vscode-inputValidation-errorBorder);
+  border-radius: 4px;
+  color: var(--vscode-errorForeground);
+}

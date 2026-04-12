@@ -160,3 +160,56 @@ export type ExtToFind =
   | { type: 'reindexComplete'; indexed: number; failed: number }
   | { type: 'reindexError'; error: string }
   | { type: 'runtimeStatus'; status: FindRuntimeStatus };
+
+// ============================================================
+// Settings webview (Phase 6.3)
+// ============================================================
+
+export interface SecretStatus {
+  key: string;
+  label: string;
+  description: string;
+  isSet: boolean;
+  isUrl?: boolean;
+  group: 'github' | 'embedding' | 'enterprise' | 'local' | 'marketplace';
+}
+
+export type SettingsToExt =
+  | { type: 'ready' }
+  | { type: 'setSecret'; key: string; value: string }
+  | { type: 'clearSecret'; key: string }
+  | { type: 'signInGitHub' }
+  | { type: 'signOutGitHub' }
+  | { type: 'refreshStatus' };
+
+export type ExtToSettings =
+  | { type: 'init'; secrets: SecretStatus[]; githubSignedIn: boolean; libraryRoot: string }
+  | { type: 'updated'; secrets: SecretStatus[]; githubSignedIn: boolean }
+  | { type: 'error'; message: string };
+
+// ============================================================
+// Skillfile editor webview (Phase 6.4)
+// ============================================================
+
+export interface SkillfileRow {
+  type: 'skill' | 'reference';
+  source: string;
+  flags: string;
+  name: string;
+  status: 'OK' | 'PEND' | 'FAIL' | 'DRIFT' | 'SKIP';
+  category: string;
+  installPath: string;
+}
+
+export type SkillfileEditorToExt =
+  | { type: 'ready' }
+  | { type: 'addEntry'; source: string; flags: string }
+  | { type: 'removeEntry'; name: string }
+  | { type: 'restore'; names?: string[] }
+  | { type: 'openSkillfile' };
+
+export type ExtToSkillfileEditor =
+  | { type: 'init'; rows: SkillfileRow[]; totals: { ok: number; pending: number; failed: number; drift: number } }
+  | { type: 'updated'; rows: SkillfileRow[]; totals: { ok: number; pending: number; failed: number; drift: number } }
+  | { type: 'restoreProgress'; name: string; status: 'installing' | 'success' | 'failed'; error?: string }
+  | { type: 'error'; message: string };

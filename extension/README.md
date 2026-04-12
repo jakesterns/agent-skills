@@ -60,6 +60,30 @@ Every install passes through a 9-stage pipeline:
 
 Post-install: run **Agent Skills: Scan All Installed Skills** to audit your entire library at any time.
 
+### Skill Builder
+
+Create new skills without writing YAML frontmatter from scratch. Three creation modes:
+
+- **From template** — pick from 9 built-in templates (code review, test generator, deployment, integration, documentation, security audit, migration, linter, generic)
+- **From description** — describe what the skill should do in natural language, and the LLM generates the full skill body
+- **From docs** — paste CLI `--help` output or API docs, and the LLM extracts actionable instructions
+
+All three flows open the generated `skill.md` in the editor for review before installing.
+
+![Skill Builder](https://raw.githubusercontent.com/jakesterns/agent-skills/main/extension/media/screenshots/create-skill.png)
+
+### Settings panel
+
+Graphical settings panel for managing all accounts, API keys, and embedding providers. One-click GitHub OAuth, inline set/update/clear with status badges.
+
+![Settings panel](https://raw.githubusercontent.com/jakesterns/agent-skills/main/extension/media/screenshots/settings.png)
+
+### Skillfile editor
+
+Visual manager for your Skillfile entries. See installation status at a glance, add/remove entries, and restore pending skills with one click.
+
+![Skillfile Editor](https://raw.githubusercontent.com/jakesterns/agent-skills/main/extension/media/screenshots/skillfile-editor.png)
+
 ### Semantic search (RAG-powered)
 
 Type a natural-language description and find the best matching installed skill in milliseconds. The retrieval engine supports **16 embedding backends** — from cloud APIs to a bundled local model that works offline.
@@ -126,7 +150,13 @@ The companion `@agent-skills/mcp-server` exposes a `find_skill` tool so any MCP-
 | `Agent Skills: Refresh Skills Catalog` | Update the local skills catalog |
 | `Agent Skills: Open Library Folder` | Reveal `~/.agent-skills/` in Explorer |
 | `Agent Skills: Refresh Marketplaces` | Re-fetch cached marketplace results |
-| `Agent Skills: Set API Keys` | Manage GitHub, embedding providers, and marketplace credentials |
+| `Agent Skills: Set API Keys` | Manage credentials (legacy QuickPick) |
+| `Agent Skills: Settings` | Open graphical settings panel |
+| `Agent Skills: Edit Skillfile` | Open visual Skillfile editor |
+| `Agent Skills: Check for Updates` | Check installed skills for upstream changes |
+| `Agent Skills: Create Skill (from template)` | Scaffold a skill from a built-in template |
+| `Agent Skills: Create Skill (from description)` | Generate a skill using AI from a description |
+| `Agent Skills: Create Skill (from docs)` | Extract a skill from pasted documentation |
 
 ## Settings
 
