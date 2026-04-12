@@ -4,6 +4,37 @@ All notable changes to the Agent Skills VS Code extension are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.5] — 2026-04-12
+
+### Fixed
+
+- **Codex TOML corruption on Windows** — backslashes in Windows file paths (e.g. `C:\Users\...`) were not escaped in TOML config, causing Codex to fail with "too few unicode value digits" error. Now properly doubles backslashes (`C:\\Users\\...`) as required by the TOML specification.
+- **Safer TOML config writer** — the Codex config bridge now uses line-by-line parsing to remove/replace the `[mcp_servers.agent-skills]` block instead of regex, preventing accidental corruption of other config sections.
+- **MCP server path auto-update** — agent bridge configs now update the MCP server path on every activation to match the current extension version, fixing stale paths after extension upgrades.
+- **MCP server bundled in .vsix** — the `dist/mcp-server.js` (860 KB) ships inside the extension package so all agents can use it immediately without `npm publish` of `@agent-skills/mcp-server`.
+
+### Important notes for users
+
+- **Windows users**: if your `~/.codex/config.toml` was corrupted by a previous version, the extension will automatically fix it on next activation after updating to v0.3.5.
+- **All users**: after updating, reload VS Code once (`Ctrl+Shift+P` → "Reload Window") so the agent bridges refresh their MCP server paths.
+- **No manual configuration required** — Claude Code, Codex, Gemini CLI, Cline, Cursor, and Windsurf are all auto-configured on activation.
+
+## [0.3.3] — 2026-04-12
+
+### Added
+
+- MCP server bundled as `dist/mcp-server.js` inside the .vsix — eliminates dependency on npm-published `@agent-skills/mcp-server` package
+
+### Fixed
+
+- Agent bridge now resolves MCP server from bundled extension path instead of `npx` (which returned 404 because package was not published to npm)
+
+## [0.3.4] — 2026-04-12
+
+### Fixed
+
+- Agent bridge now auto-updates MCP server path on every activation instead of skipping when entry exists — fixes stale paths after extension upgrades
+
 ## [0.3.2] — 2026-04-12
 
 ### Added

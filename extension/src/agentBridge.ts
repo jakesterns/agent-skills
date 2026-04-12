@@ -129,18 +129,43 @@ function configureCodexCli(extensionPath: string): void {
   const configPath = join(codexDir, 'config.toml');
   const mcpCmd = getMcpServerCommand(extensionPath);
 
-  if (existsSync(configPath)) {
-    let existing = readFileSync(configPath, 'utf8');
-    // Remove old agent-skills entry if present, then re-add with current path
-    if (existing.includes('[mcp_servers.agent-skills]')) {
-      existing = existing.replace(/\n?\[mcp_servers\.agent-skills\][^\[]*/, '');
+  // TOML requires backslashes to be doubled in basic strings (Windows paths)
+  const escapeToml = (s: string): string => s.replace(/\\/g, '\\\\');
+  const newBlock = [
+    '[mcp_servers.agent-skills]',
+    `command = "${escapeToml(mcpCmd.command)}"`,
+    `args = [${mcpCmd.args.map((a) => `"${escapeToml(a)}"`).join(', ')}]`,
+  ].join('\n');
+
+  if (!existsSync(configPath)) return; // No config file — don't create one from scratch
+
+  const existing = readFileSync(configPath, 'utf8');
+  const lines = existing.split('\n');
+
+  // Find and remove any existing [mcp_servers.agent-skills] block
+  const filtered: string[] = [];
+  let skipping = false;
+  for (const line of lines) {
+    if (line.trim() === '[mcp_servers.agent-skills]') {
+      skipping = true; // Start skipping this block
+      continue;
     }
-    // TOML requires backslashes to be escaped in basic strings
-    const escapeToml = (s: string): string => s.replace(/\\/g, '\\\\');
-    const argsToml = mcpCmd.args.map((a) => `"${escapeToml(a)}"`).join(', ');
-    const tomlEntry = `\n[mcp_servers.agent-skills]\ncommand = "${escapeToml(mcpCmd.command)}"\nargs = [${argsToml}]\n`;
-    writeFileSync(configPath, existing.trimEnd() + '\n' + tomlEntry, 'utf8');
+    if (skipping && (line.startsWith('[') || line.trim() === '')) {
+      if (line.startsWith('[')) {
+        skipping = false; // New section starts — stop skipping
+        filtered.push(line);
+      }
+      // Skip blank lines between the old block and next section
+      continue;
+    }
+    if (!skipping) {
+      filtered.push(line);
+    }
   }
+
+  // Append the new block at the end
+  const cleaned = filtered.join('\n').trimEnd();
+  writeFileSync(configPath, cleaned + '\n\n' + newBlock + '\n', 'utf8');
 }
 
 // ============================================================
