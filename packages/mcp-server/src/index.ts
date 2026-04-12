@@ -38,6 +38,7 @@ import { z } from 'zod';
 import {
   EnvSecretBackend,
   loadMarketplaceConfig,
+  readManifest,
   resolveLibraryPaths,
 } from '@agent-skills/core';
 import { createRagIndex } from '@agent-skills/rag';
@@ -125,24 +126,21 @@ server.tool(
       ),
   },
   async ({ query, limit, type }) => {
+    const maxResults = limit ?? 10;
     let results: SearchResult[];
 
+    // Try RAG index first (highest quality — vector similarity)
     try {
       const index = await getIndex();
       results = await index.findSkills(query, {
-        limit: limit ?? 10,
+        limit: maxResults,
         type: type ?? 'any',
       });
-    } catch (err) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text: `find_skill failed: ${(err as Error).message}\n\nThe Agent Skills RAG index is unavailable. Make sure the local library at ~/.agent-skills/ has been initialized and the index has been built (run 'npx agent-skills find --reindex' once to bootstrap).`,
-          },
-        ],
-        isError: true,
-      };
+    } catch {
+      // RAG unavailable — fall back to manifest keyword search
+      // This ensures find_skill works for ALL users even without
+      // the embedding runtime installed
+      results = keywordSearchManifest(query, maxResults);
     }
 
     if (results.length === 0) {
@@ -172,6 +170,57 @@ server.tool(
  * text by spec, but markdown renders cleanly in every host agent's
  * tool-output panel and is easy for the model to read.
  */
+/**
+ * Fallback keyword search over skills.json manifest when RAG is unavailable.
+ * Matches the query against skill name, description, tags, and category.
+ * Lower quality than vector search but works without any embedding model.
+ */
+function keywordSearchManifest(query: string, limit: number): SearchResult[] {
+  try {
+    const paths = resolveLibraryPaths();
+    const manifest = readManifest(paths.manifest);
+    const queryLower = query.toLowerCase();
+    const queryWords = queryLower.split(/\s+/).filter(w => w.length > 2);
+
+    const scored: Array<{ skill: typeof manifest.skills[0]; score: number }> = [];
+
+    for (const skill of manifest.skills) {
+      const haystack = [
+        skill.name,
+        skill.display_name,
+        skill.description,
+        skill.category,
+        ...skill.tags,
+      ].join(' ').toLowerCase();
+
+      let score = 0;
+      for (const word of queryWords) {
+        if (haystack.includes(word)) score++;
+      }
+      if (skill.name.toLowerCase().includes(queryLower)) score += 3;
+      if (skill.description.toLowerCase().includes(queryLower)) score += 2;
+
+      if (score > 0) {
+        scored.push({ skill, score });
+      }
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+
+    return scored.slice(0, limit).map(({ skill, score }) => ({
+      type: 'skill' as const,
+      name: skill.name,
+      category: skill.category,
+      subcategory: skill.subcategory ?? '',
+      installPath: skill.install_path,
+      score: Math.min(score / 5, 1),
+      matchedChunk: skill.description,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 function formatResults(results: SearchResult[]): string {
   const lines: string[] = [];
   lines.push(`Found ${results.length} matching skill(s):\n`);
