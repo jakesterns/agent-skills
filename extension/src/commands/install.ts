@@ -22,6 +22,7 @@ import {
 } from '@agent-skills/core';
 import type { ExtensionState } from '../state.js';
 import {
+  getLastProviders,
   makeProgressForwarder,
   promptForCategory,
   promptForProviders,
@@ -100,6 +101,7 @@ export function commandOpenSkillDetail(
 export async function commandInstallFromSearchResult(
   state: ExtensionState,
   result: MetaSearchResult,
+  preSelectedCategory?: string,
 ): Promise<void> {
   if (!result || !result.repo) {
     await showError('Cannot install: search result has no repo URL.');
@@ -115,7 +117,7 @@ export async function commandInstallFromSearchResult(
     pluginId: result.id,
   };
 
-  await runInstallFlow(state, source);
+  await runInstallFlow(state, source, preSelectedCategory);
 }
 
 // ============================================================
@@ -125,44 +127,68 @@ export async function commandInstallFromSearchResult(
 async function runInstallFlow(
   state: ExtensionState,
   source: InstallSource,
+  preSelectedCategory?: string,
 ): Promise<void> {
-  const category = await promptForCategory(state);
-  if (!category) return;
+  let categoryName: string;
+  let createCategory: boolean;
 
-  const providers = await promptForProviders();
+  if (preSelectedCategory) {
+    categoryName = preSelectedCategory;
+    // Check if the category already exists in the manifest
+    createCategory = true; // always safe — pipeline only creates if missing
+  } else {
+    const category = await promptForCategory(state);
+    if (!category) return;
+    categoryName = category.name;
+    createCategory = category.created;
+  }
 
-  const result = await runWithProgress('Installing skill…', async (progress) => {
-    const forward = makeProgressForwarder(progress);
-    return await runInstallPipeline(state.paths, {
-      source,
-      options: {
-        category: category.name,
-        createCategory: category.created,
-        providers,
-      },
-      orchestrator: state.orchestrator,
-      githubToken: await state.secrets.get('GITHUB_TOKEN'),
-      onProgress: (event) => forward({ message: event.message, percent: event.percent }),
+  // When coming from the marketplace UI (preSelectedCategory set), skip the
+  // provider prompt and reuse the last selection (or defaults). For command
+  // palette flows, prompt so the user can choose.
+  const providers = preSelectedCategory ? getLastProviders() : await promptForProviders();
+
+  const doInstall = async (force?: boolean) => {
+    return await runWithProgress('Installing skill…', async (progress) => {
+      const forward = makeProgressForwarder(progress);
+      return await runInstallPipeline(state.paths, {
+        source,
+        options: {
+          category: categoryName,
+          createCategory,
+          providers,
+          force,
+        },
+        orchestrator: state.orchestrator,
+        githubToken: await state.secrets.get('GITHUB_TOKEN'),
+        onProgress: (event) => forward({ message: event.message, percent: event.percent }),
+      });
     });
-  });
+  };
+
+  let result = await doInstall();
+
+  // Offer force-install when scan returns WARN
+  if (!result.success && result.error?.includes('WARN') && result.scanReport?.result === 'WARN') {
+    const channel = getOrCreateOutputChannel();
+    logInstallFailure(channel, result);
+
+    const action = await showError(
+      `Scan returned WARN — install blocked.`,
+      'Force install',
+      'View details',
+    );
+    if (action === 'Force install') {
+      result = await doInstall(true);
+    } else {
+      if (action === 'View details') channel.show();
+      return;
+    }
+  }
 
   if (!result.success) {
     const channel = getOrCreateOutputChannel();
-    channel.appendLine('=== Install failed ===');
-    channel.appendLine(`Error: ${result.error}`);
-    if (result.scanReport && result.scanReport.findings.length > 0) {
-      channel.appendLine('\nScan findings:');
-      for (const finding of result.scanReport.findings) {
-        channel.appendLine(
-          `  [${finding.severity}] [${finding.category}] ${finding.description}`,
-        );
-        channel.appendLine(`    File: ${finding.file}`);
-      }
-    }
-    if (result.provenanceReport && result.provenanceReport.warnings.length > 0) {
-      channel.appendLine('\nProvenance warnings:');
-      for (const w of result.provenanceReport.warnings) channel.appendLine(`  ${w}`);
-    }
+    logInstallFailure(channel, result);
 
     const action = await showError(
       `Install failed: ${result.error}`,
@@ -181,5 +207,26 @@ async function runInstallFlow(
   if (action === 'View skills.json') {
     const doc = await vscode.workspace.openTextDocument(state.paths.manifest);
     await vscode.window.showTextDocument(doc);
+  }
+}
+
+function logInstallFailure(
+  channel: vscode.OutputChannel,
+  result: { error?: string; scanReport?: any; provenanceReport?: any },
+): void {
+  channel.appendLine('=== Install failed ===');
+  channel.appendLine(`Error: ${result.error}`);
+  if (result.scanReport && result.scanReport.findings.length > 0) {
+    channel.appendLine('\nScan findings:');
+    for (const finding of result.scanReport.findings) {
+      channel.appendLine(
+        `  [${finding.severity}] [${finding.category}] ${finding.description}`,
+      );
+      channel.appendLine(`    File: ${finding.file}`);
+    }
+  }
+  if (result.provenanceReport && result.provenanceReport.warnings.length > 0) {
+    channel.appendLine('\nProvenance warnings:');
+    for (const w of result.provenanceReport.warnings) channel.appendLine(`  ${w}`);
   }
 }

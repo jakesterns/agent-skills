@@ -4,6 +4,19 @@ All notable changes to the Agent Skills VS Code extension are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.8] — 2026-04-12
+
+### Fixed
+
+- **Marketplace install no longer re-prompts for category** — selecting a category on a result card and clicking Install now passes the selection straight through instead of opening a redundant quick-pick menu at the top of the editor.
+- **Skill detail "uncategorized" install error** — installing from the skill detail panel threw `Category 'uncategorized' does not exist` because `createCategory` was never passed to the pipeline. Now always set, matching every other install path.
+- **Scan WARN blocks install with no recourse** — when the security scan returned WARN, the extension showed a generic failure with no way to override. Both the skill detail panel and the marketplace/command-palette flow now offer a **Force install** action that re-runs the pipeline with `force: true`.
+
+### Added
+
+- **"Create new category" in all install UIs** — the marketplace result card dropdown and the skill detail category dropdown both include a "+ New category…" option with an inline text input, so users can create categories without leaving the install flow.
+- **Provider selection memory** — the provider quick-pick now remembers the last selection for the session. Marketplace installs skip the provider prompt entirely and reuse the saved selection (or defaults on first install).
+
 ## [0.3.5] — 2026-04-12
 
 ### Fixed

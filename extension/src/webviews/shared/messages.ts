@@ -81,7 +81,7 @@ export type ExtToMarketplace =
 export type SkillDetailToExt =
   | { type: 'ready' }
   | { type: 'scan' }
-  | { type: 'install'; category: string; subcategory?: string; providers: string[] }
+  | { type: 'install'; category: string; subcategory?: string; providers: string[]; force?: boolean }
   | { type: 'cancel' };
 
 export type ExtToSkillDetail =

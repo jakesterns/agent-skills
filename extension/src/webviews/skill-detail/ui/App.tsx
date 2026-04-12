@@ -45,6 +45,7 @@ interface AppState {
   categories: SkillCategory[];
   defaultProviders: string[];
   selectedCategory: string;
+  customCategory: string;
   selectedProviders: string[];
   scanRunning: boolean;
   scanReport: ScanReport | null;
@@ -55,12 +56,15 @@ interface AppState {
   categorization: CategorizationResult | null;
 }
 
+const NEW_CATEGORY_SENTINEL = '__new__';
+
 const INITIAL_STATE: AppState = {
   initialized: false,
   result: null,
   categories: [],
   defaultProviders: [],
   selectedCategory: '',
+  customCategory: '',
   selectedProviders: [],
   scanRunning: false,
   scanReport: null,
@@ -133,11 +137,30 @@ export function App(): JSX.Element {
     vscode.postMessage({ type: 'scan' });
   };
 
+  const resolveCategory = (): string => {
+    return state.selectedCategory === NEW_CATEGORY_SENTINEL
+      ? state.customCategory.trim()
+      : state.selectedCategory;
+  };
+
   const handleInstall = (): void => {
+    const category = resolveCategory();
+    if (!category) return;
     vscode.postMessage({
       type: 'install',
-      category: state.selectedCategory,
+      category,
       providers: state.selectedProviders,
+    });
+  };
+
+  const handleForceInstall = (): void => {
+    const category = resolveCategory();
+    if (!category) return;
+    vscode.postMessage({
+      type: 'install',
+      category,
+      providers: state.selectedProviders,
+      force: true,
     });
   };
 
@@ -203,7 +226,17 @@ export function App(): JSX.Element {
                 {c.display_name}
               </option>
             ))}
+            <option value={NEW_CATEGORY_SENTINEL}>+ Create new category…</option>
           </select>
+          {state.selectedCategory === NEW_CATEGORY_SENTINEL && (
+            <input
+              type="text"
+              placeholder="kebab-case-name"
+              value={state.customCategory}
+              onChange={(e) => setState((s) => ({ ...s, customCategory: e.target.value }))}
+              style={{ marginTop: '4px' }}
+            />
+          )}
         </div>
 
         <div className="form-row">
@@ -232,7 +265,11 @@ export function App(): JSX.Element {
           </button>
           <button
             onClick={handleInstall}
-            disabled={state.installRunning || (state.scanReport?.result === 'FAIL')}
+            disabled={
+              state.installRunning ||
+              state.scanReport?.result === 'FAIL' ||
+              (state.selectedCategory === NEW_CATEGORY_SENTINEL && !state.customCategory.trim())
+            }
           >
             {state.installRunning ? <div className="spinner" /> : 'Install'}
           </button>
@@ -281,6 +318,11 @@ export function App(): JSX.Element {
         <section className="skill-detail-section failure">
           <h2>✗ Installation failed</h2>
           <p>{state.installResult.error}</p>
+          {state.installResult.scanReport?.result === 'WARN' && (
+            <button onClick={handleForceInstall} disabled={state.installRunning}>
+              Force install (override warnings)
+            </button>
+          )}
         </section>
       )}
     </div>

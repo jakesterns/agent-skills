@@ -9,6 +9,8 @@
 import { useState } from 'react';
 import type { MetaSearchResult, SkillCategory } from '@agent-skills/core';
 
+const NEW_CATEGORY_SENTINEL = '__new__';
+
 interface ResultCardProps {
   result: MetaSearchResult;
   categories: SkillCategory[];
@@ -25,6 +27,7 @@ export function ResultCard({
   const [selectedCategory, setSelectedCategory] = useState<string>(
     result.category ?? categories[0]?.name ?? '',
   );
+  const [customCategory, setCustomCategory] = useState('');
 
   const trustTier = trustTierFromScore(result.trustScore ?? 0);
 
@@ -73,8 +76,30 @@ export function ResultCard({
               {c.display_name}
             </option>
           ))}
+          <option value={NEW_CATEGORY_SENTINEL}>+ New category…</option>
         </select>
-        <button onClick={() => onInstall(result, selectedCategory)} disabled={!selectedCategory}>
+        {selectedCategory === NEW_CATEGORY_SENTINEL && (
+          <input
+            type="text"
+            placeholder="kebab-case-name"
+            value={customCategory}
+            onChange={(e) => setCustomCategory(e.target.value)}
+            aria-label="New category name"
+          />
+        )}
+        <button
+          onClick={() => {
+            const cat = selectedCategory === NEW_CATEGORY_SENTINEL
+              ? customCategory.trim()
+              : selectedCategory;
+            if (cat) onInstall(result, cat);
+          }}
+          disabled={
+            selectedCategory === NEW_CATEGORY_SENTINEL
+              ? !customCategory.trim()
+              : !selectedCategory
+          }
+        >
           Install
         </button>
         <button className="secondary" onClick={() => onOpenDetail(result)}>

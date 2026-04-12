@@ -82,7 +82,7 @@ export class SkillDetailWebview extends BasePanel<SkillDetailToExt, ExtToSkillDe
         break;
 
       case 'install':
-        await this.runInstall(msg.category, msg.subcategory, msg.providers);
+        await this.runInstall(msg.category, msg.subcategory, msg.providers, msg.force);
         break;
 
       case 'cancel':
@@ -163,6 +163,7 @@ export class SkillDetailWebview extends BasePanel<SkillDetailToExt, ExtToSkillDe
     category: string,
     subcategory: string | undefined,
     providers: string[],
+    force?: boolean,
   ): Promise<void> {
     if (!this.result.repo) return;
 
@@ -185,6 +186,8 @@ export class SkillDetailWebview extends BasePanel<SkillDetailToExt, ExtToSkillDe
         category,
         subcategory,
         providers: providers.length > 0 ? providers : undefined,
+        createCategory: true,
+        force,
       },
       orchestrator: this.state.orchestrator,
       githubToken,

@@ -68,8 +68,9 @@ export async function promptForCategory(
  */
 export async function promptForProviders(): Promise<string[] | undefined> {
   const allProviders = ['claude-code', 'codex', 'copilot', 'openclaw', 'hermes-agent'];
+  const last = getLastProviders();
   const picked = await vscode.window.showQuickPick(
-    allProviders.map((p) => ({ label: p, picked: true })),
+    allProviders.map((p) => ({ label: p, picked: last ? last.includes(p) : true })),
     {
       title: 'Which providers should this skill be linked for?',
       placeHolder: 'All selected by default',
@@ -78,7 +79,25 @@ export async function promptForProviders(): Promise<string[] | undefined> {
     },
   );
   if (!picked || picked.length === 0) return undefined;
-  return picked.map((p) => p.label);
+  const result = picked.map((p) => p.label);
+  setLastProviders(result);
+  return result;
+}
+
+// ============================================================
+// Provider selection memory
+// ============================================================
+
+let lastProviders: string[] | undefined;
+
+/** Get the previously selected providers, or undefined for defaults */
+export function getLastProviders(): string[] | undefined {
+  return lastProviders;
+}
+
+/** Save the last provider selection for reuse across installs */
+export function setLastProviders(providers: string[]): void {
+  lastProviders = providers;
 }
 
 /**

@@ -90,9 +90,9 @@ export class MarketplaceWebview extends BasePanel<MarketplaceToExt, ExtToMarketp
         break;
 
       case 'install':
-        // Reuse the existing install flow which prompts for providers,
-        // shows progress, and handles success/error toasts.
-        await commandInstallFromSearchResult(this.state, msg.result);
+        // Pass the category the user already selected in the marketplace UI
+        // so they don't get re-prompted for it.
+        await commandInstallFromSearchResult(this.state, msg.result, msg.category);
         break;
 
       case 'openSkillDetail':

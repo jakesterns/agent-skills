@@ -2,7 +2,7 @@
   "name": "agent-skills-vscode",
   "displayName": "Agent Skills Marketplace & Manager",
   "description": "Browse 2,499+ official vendor skills, search 91K+ community skills, scaffold new skills with AI, and install with security scanning. Features a graphical settings panel, Skillfile editor, skill builder (from templates, descriptions, or docs), 16 embedding backends, GitHub OAuth, quality badges, and rich filters.",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "publisher": "jakesterns",
   "repository": {
     "type": "git",
