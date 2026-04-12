@@ -55,24 +55,23 @@ function configureClaudeCode(paths: LibraryPaths, extensionPath: string): void {
   const claudeDir = join(homedir(), '.claude');
   if (!existsSync(claudeDir)) return; // Only configure if Claude Code is installed
 
-  // 1. Configure MCP server in settings.json
-  const settingsPath = join(claudeDir, 'settings.json');
-  let settings: Record<string, unknown> = {};
+  // Claude Code reads MCP servers from ~/.claude.json (user scope),
+  // NOT from ~/.claude/settings.json (which is for permissions/other settings).
+  const mcpConfigPath = join(homedir(), '.claude.json');
+  let config: Record<string, unknown> = {};
   try {
-    if (existsSync(settingsPath)) {
-      settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
+    if (existsSync(mcpConfigPath)) {
+      config = JSON.parse(readFileSync(mcpConfigPath, 'utf8'));
     }
   } catch {
-    // Corrupt JSON — don't touch it, don't risk losing user's other settings
-    console.warn('[agent-skills] ~/.claude/settings.json is corrupt — skipping Claude Code config');
+    console.warn('[agent-skills] ~/.claude.json is corrupt — skipping Claude Code MCP config');
     return;
   }
 
   const mcpCmd = getMcpServerCommand(extensionPath);
-  const mcpServers = (settings.mcpServers ?? {}) as Record<string, unknown>;
+  const mcpServers = (config.mcpServers ?? {}) as Record<string, unknown>;
 
   // Always update the MCP server path to match the current extension version.
-  // This handles extension upgrades where the path changes (e.g. v0.3.2 → v0.3.3).
   const existing = mcpServers['agent-skills'] as Record<string, unknown> | undefined;
   const needsUpdate = !existing
     || JSON.stringify((existing as any).args) !== JSON.stringify(mcpCmd.args);
@@ -81,9 +80,10 @@ function configureClaudeCode(paths: LibraryPaths, extensionPath: string): void {
     mcpServers['agent-skills'] = {
       command: mcpCmd.command,
       args: mcpCmd.args,
+      type: 'stdio',
     };
-    settings.mcpServers = mcpServers;
-    writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n', 'utf8');
+    config.mcpServers = mcpServers;
+    writeFileSync(mcpConfigPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
   }
 
   // 2. Write CLAUDE.md with skill discovery instructions
