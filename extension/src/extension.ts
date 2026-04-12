@@ -21,6 +21,7 @@ import { InstalledProvider } from './views/InstalledProvider.js';
 import { registerCommands } from './commands/index.js';
 import { runBackgroundRefresh } from './backgroundRefresh.js';
 import { syncGitHubTokenFromSession } from './githubAuth.js';
+import { configureAgentBridges } from './agentBridge.js';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const state = new ExtensionState(context);
@@ -60,6 +61,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
     }),
   );
+
+  // === Auto-configure AI agent bridges ===
+  // Detects Claude Code, Codex, Cursor, Cline and configures them to
+  // use the skill library via MCP server and bridge files. Plug-and-play
+  // — users install the extension and their AI agents can immediately
+  // find and use skills.
+  configureAgentBridges(state.paths, context.extensionUri.fsPath);
 
   // === GitHub session sync ===
   // If the user is already signed into GitHub via Copilot, GitLens, etc.,

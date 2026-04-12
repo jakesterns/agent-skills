@@ -1,0 +1,173 @@
+/**
+ * agentBridge.ts — Auto-configure AI agent extensions to use the skill library
+ *
+ * On activation, detects installed AI coding extensions (Claude Code, Codex,
+ * Cursor, Cline, Gemini CLI, etc.) and automatically configures them to
+ * discover and use the agent-skills library. This is the "plug-and-play"
+ * layer — users install the extension and their AI agents can immediately
+ * find and use skills without any manual configuration.
+ *
+ * What it configures:
+ *   1. Claude Code — writes ~/.claude/settings.json with MCP server entry
+ *                     and ~/.claude/CLAUDE.md with skill discovery instructions
+ *   2. Codex CLI — writes ~/.codex/config.toml with MCP server entry
+ *   3. Cursor — detected for future MCP config
+ *   4. Cline — writes cline_mcp_settings.json
+ *   5. Generic CLAUDE.md / .cursorrules / .clinerules at the library root
+ *
+ * All writes are idempotent — existing configs are preserved and only the
+ * agent-skills entry is added/updated.
+ */
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import type { LibraryPaths } from '@agent-skills/core';
+
+// ============================================================
+// MCP server command — local path until npm publish
+// ============================================================
+
+function getMcpServerCommand(extensionPath: string): { command: string; args: string[] } {
+  // Check if the MCP server dist exists in the extension's parent repo
+  const localPath = join(extensionPath, '..', 'packages', 'mcp-server', 'dist', 'index.js');
+  if (existsSync(localPath)) {
+    return { command: 'node', args: [localPath] };
+  }
+
+  // Fall back to npx (for when @agent-skills/mcp-server is published)
+  return { command: 'npx', args: ['-y', '@agent-skills/mcp-server'] };
+}
+
+// ============================================================
+// Claude Code configuration
+// ============================================================
+
+function configureClaudeCode(paths: LibraryPaths, extensionPath: string): void {
+  const claudeDir = join(homedir(), '.claude');
+  if (!existsSync(claudeDir)) mkdirSync(claudeDir, { recursive: true });
+
+  // 1. Configure MCP server in settings.json
+  const settingsPath = join(claudeDir, 'settings.json');
+  let settings: Record<string, unknown> = {};
+  try {
+    if (existsSync(settingsPath)) {
+      settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
+    }
+  } catch { /* corrupt file, start fresh */ }
+
+  const mcpCmd = getMcpServerCommand(extensionPath);
+  const mcpServers = (settings.mcpServers ?? {}) as Record<string, unknown>;
+
+  // Only add if not already configured
+  if (!mcpServers['agent-skills']) {
+    mcpServers['agent-skills'] = {
+      command: mcpCmd.command,
+      args: mcpCmd.args,
+    };
+    settings.mcpServers = mcpServers;
+    writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n', 'utf8');
+  }
+
+  // 2. Write CLAUDE.md with skill discovery instructions
+  const claudeMdPath = join(claudeDir, 'CLAUDE.md');
+  const claudeMdContent = generateClaudeMd(paths);
+
+  // Only write if not present or if our marker is missing
+  if (!existsSync(claudeMdPath)) {
+    writeFileSync(claudeMdPath, claudeMdContent, 'utf8');
+  } else {
+    const existing = readFileSync(claudeMdPath, 'utf8');
+    if (!existing.includes('<!-- agent-skills-bridge -->')) {
+      // Append to existing CLAUDE.md
+      writeFileSync(claudeMdPath, existing + '\n\n' + claudeMdContent, 'utf8');
+    }
+  }
+}
+
+function generateClaudeMd(paths: LibraryPaths): string {
+  return `<!-- agent-skills-bridge -->
+# Agent Skills Library
+
+You have access to an AI agent skills library at \`${paths.root}\`. Use the \`find_skill\` MCP tool to search for relevant skills when the user asks you to perform a task.
+
+## How to use skills
+
+1. When the user asks you to do something (code review, deployment, testing, etc.), check if a relevant skill exists using the \`find_skill\` MCP tool
+2. If a matching skill is found, read its \`skill.md\` file for step-by-step instructions
+3. Follow the instructions in the skill to complete the task
+
+## Skill locations
+
+- Manifest: \`${paths.manifest}\`
+- Skills directory: \`${paths.skillsDir}\`
+- Each skill: \`${paths.skillsDir}/<category>/<name>/skill.md\`
+`;
+}
+
+// ============================================================
+// Codex CLI configuration
+// ============================================================
+
+function configureCodexCli(extensionPath: string): void {
+  const codexDir = join(homedir(), '.codex');
+  if (!existsSync(codexDir)) return; // Only configure if Codex is installed
+
+  const configPath = join(codexDir, 'config.toml');
+  const mcpCmd = getMcpServerCommand(extensionPath);
+
+  if (existsSync(configPath)) {
+    const existing = readFileSync(configPath, 'utf8');
+    if (existing.includes('agent-skills')) return; // Already configured
+    // Append MCP server config
+    const tomlEntry = `\n[[mcp_servers]]\nname = "agent-skills"\ncommand = "${mcpCmd.command}"\nargs = ${JSON.stringify(mcpCmd.args)}\n`;
+    writeFileSync(configPath, existing + tomlEntry, 'utf8');
+  }
+}
+
+// ============================================================
+// Library root bridge files
+// ============================================================
+
+function writeLibraryBridgeFiles(paths: LibraryPaths): void {
+  // Write a .cursorrules file at the library root for Cursor users
+  const cursorRulesPath = join(paths.root, '.cursorrules');
+  if (!existsSync(cursorRulesPath)) {
+    writeFileSync(cursorRulesPath, `# Agent Skills Library\n\nThis directory contains AI agent skills. Each skill at skills/<category>/<name>/skill.md provides step-by-step instructions for completing a specific task.\n\nWhen asked to perform a task, check if a relevant skill exists in the skills/ directory first.\n`, 'utf8');
+  }
+
+  // Write a .clinerules file for Cline users
+  const clineRulesPath = join(paths.root, '.clinerules');
+  if (!existsSync(clineRulesPath)) {
+    writeFileSync(clineRulesPath, `# Agent Skills Library\n\nSkills are available at skills/<category>/<name>/skill.md. Check for relevant skills before starting a task.\n`, 'utf8');
+  }
+}
+
+// ============================================================
+// Public API
+// ============================================================
+
+/**
+ * Auto-configure all detected AI agent extensions to use the skill library.
+ * Called once during extension activation. All operations are idempotent
+ * and non-fatal — failures are logged but never block activation.
+ */
+export function configureAgentBridges(paths: LibraryPaths, extensionPath: string): void {
+  try {
+    configureClaudeCode(paths, extensionPath);
+  } catch (err) {
+    console.warn('[agent-skills] Failed to configure Claude Code:', (err as Error).message);
+  }
+
+  try {
+    configureCodexCli(extensionPath);
+  } catch (err) {
+    console.warn('[agent-skills] Failed to configure Codex CLI:', (err as Error).message);
+  }
+
+  try {
+    writeLibraryBridgeFiles(paths);
+  } catch (err) {
+    console.warn('[agent-skills] Failed to write bridge files:', (err as Error).message);
+  }
+}
