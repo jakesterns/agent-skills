@@ -53,7 +53,7 @@ function getMcpServerCommand(extensionPath: string): { command: string; args: st
 
 function configureClaudeCode(paths: LibraryPaths, extensionPath: string): void {
   const claudeDir = join(homedir(), '.claude');
-  if (!existsSync(claudeDir)) mkdirSync(claudeDir, { recursive: true });
+  if (!existsSync(claudeDir)) return; // Only configure if Claude Code is installed
 
   // 1. Configure MCP server in settings.json
   const settingsPath = join(claudeDir, 'settings.json');
@@ -62,7 +62,11 @@ function configureClaudeCode(paths: LibraryPaths, extensionPath: string): void {
     if (existsSync(settingsPath)) {
       settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
     }
-  } catch { /* corrupt file, start fresh */ }
+  } catch {
+    // Corrupt JSON — don't touch it, don't risk losing user's other settings
+    console.warn('[agent-skills] ~/.claude/settings.json is corrupt — skipping Claude Code config');
+    return;
+  }
 
   const mcpCmd = getMcpServerCommand(extensionPath);
   const mcpServers = (settings.mcpServers ?? {}) as Record<string, unknown>;
@@ -174,7 +178,7 @@ function configureCodexCli(extensionPath: string): void {
 
 function configureGeminiCli(extensionPath: string): void {
   const geminiDir = join(homedir(), '.gemini');
-  if (!existsSync(geminiDir)) mkdirSync(geminiDir, { recursive: true });
+  if (!existsSync(geminiDir)) return; // Only configure if Gemini CLI is installed
 
   const configPath = join(geminiDir, 'mcp.json');
   let config: Record<string, unknown> = {};
@@ -182,7 +186,10 @@ function configureGeminiCli(extensionPath: string): void {
     if (existsSync(configPath)) {
       config = JSON.parse(readFileSync(configPath, 'utf8'));
     }
-  } catch { /* start fresh */ }
+  } catch {
+    console.warn('[agent-skills] ~/.gemini/mcp.json is corrupt — skipping Gemini config');
+    return;
+  }
 
   const mcpCmd = getMcpServerCommand(extensionPath);
   const servers = (config.servers ?? {}) as Record<string, unknown>;
@@ -222,11 +229,18 @@ function configureCline(extensionPath: string): void {
       if (existsSync(settingsPath)) {
         settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
       }
-    } catch { /* start fresh */ }
+    } catch {
+      console.warn('[agent-skills] Cline MCP settings corrupt — skipping');
+      return;
+    }
 
+    const mcpCmd = getMcpServerCommand(extensionPath);
     const mcpServers = (settings.mcpServers ?? {}) as Record<string, unknown>;
-    if (!mcpServers['agent-skills']) {
-      const mcpCmd = getMcpServerCommand(extensionPath);
+    const existingCline = mcpServers['agent-skills'] as Record<string, unknown> | undefined;
+    const clineNeedsUpdate = !existingCline
+      || JSON.stringify((existingCline as any).args) !== JSON.stringify(mcpCmd.args);
+
+    if (clineNeedsUpdate) {
       mcpServers['agent-skills'] = {
         command: mcpCmd.command,
         args: mcpCmd.args,
