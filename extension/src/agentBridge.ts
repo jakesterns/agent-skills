@@ -135,8 +135,10 @@ function configureCodexCli(extensionPath: string): void {
     if (existing.includes('[mcp_servers.agent-skills]')) {
       existing = existing.replace(/\n?\[mcp_servers\.agent-skills\][^\[]*/, '');
     }
-    const argsToml = mcpCmd.args.map((a) => `"${a}"`).join(', ');
-    const tomlEntry = `\n[mcp_servers.agent-skills]\ncommand = "${mcpCmd.command}"\nargs = [${argsToml}]\n`;
+    // TOML requires backslashes to be escaped in basic strings
+    const escapeToml = (s: string): string => s.replace(/\\/g, '\\\\');
+    const argsToml = mcpCmd.args.map((a) => `"${escapeToml(a)}"`).join(', ');
+    const tomlEntry = `\n[mcp_servers.agent-skills]\ncommand = "${escapeToml(mcpCmd.command)}"\nargs = [${argsToml}]\n`;
     writeFileSync(configPath, existing.trimEnd() + '\n' + tomlEntry, 'utf8');
   }
 }
