@@ -19,7 +19,7 @@
  * agent-skills entry is added/updated.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { LibraryPaths } from '@agent-skills/core';
@@ -127,20 +127,107 @@ function configureCodexCli(extensionPath: string): void {
 }
 
 // ============================================================
-// Library root bridge files
+// Gemini CLI configuration
 // ============================================================
 
-function writeLibraryBridgeFiles(paths: LibraryPaths): void {
-  // Write a .cursorrules file at the library root for Cursor users
-  const cursorRulesPath = join(paths.root, '.cursorrules');
-  if (!existsSync(cursorRulesPath)) {
-    writeFileSync(cursorRulesPath, `# Agent Skills Library\n\nThis directory contains AI agent skills. Each skill at skills/<category>/<name>/skill.md provides step-by-step instructions for completing a specific task.\n\nWhen asked to perform a task, check if a relevant skill exists in the skills/ directory first.\n`, 'utf8');
+function configureGeminiCli(extensionPath: string): void {
+  const geminiDir = join(homedir(), '.gemini');
+  if (!existsSync(geminiDir)) mkdirSync(geminiDir, { recursive: true });
+
+  const configPath = join(geminiDir, 'mcp.json');
+  let config: Record<string, unknown> = {};
+  try {
+    if (existsSync(configPath)) {
+      config = JSON.parse(readFileSync(configPath, 'utf8'));
+    }
+  } catch { /* start fresh */ }
+
+  const servers = (config.servers ?? {}) as Record<string, unknown>;
+  if (!servers['agent-skills']) {
+    const mcpCmd = getMcpServerCommand(extensionPath);
+    servers['agent-skills'] = {
+      command: mcpCmd.command,
+      args: mcpCmd.args,
+    };
+    config.servers = servers;
+    writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
+  }
+}
+
+// ============================================================
+// Cline MCP configuration
+// ============================================================
+
+function configureCline(extensionPath: string): void {
+  // Cline reads MCP settings from its VS Code extension storage
+  // The path varies by platform but follows this pattern
+  const vscodeDir = join(homedir(), '.vscode', 'extensions');
+  if (!existsSync(vscodeDir)) return;
+
+  // Find the cline extension directory
+  try {
+    const entries = readdirSync(vscodeDir);
+    const clineDir = entries.find((e) => e.startsWith('saoudrizwan.claude-dev'));
+    if (!clineDir) return;
+
+    const settingsPath = join(vscodeDir, clineDir, 'cline_mcp_settings.json');
+    let settings: Record<string, unknown> = {};
+    try {
+      if (existsSync(settingsPath)) {
+        settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
+      }
+    } catch { /* start fresh */ }
+
+    const mcpServers = (settings.mcpServers ?? {}) as Record<string, unknown>;
+    if (!mcpServers['agent-skills']) {
+      const mcpCmd = getMcpServerCommand(extensionPath);
+      mcpServers['agent-skills'] = {
+        command: mcpCmd.command,
+        args: mcpCmd.args,
+        disabled: false,
+      };
+      settings.mcpServers = mcpServers;
+      writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n', 'utf8');
+    }
+  } catch { /* Cline not installed */ }
+}
+
+// ============================================================
+// Global rules files (for agents that read from home dir)
+// ============================================================
+
+function writeGlobalBridgeFiles(paths: LibraryPaths): void {
+  const skillInstructions = `# Agent Skills Library\n\nAn AI agent skills library is installed at ${paths.root}.\nSkills are at: ${paths.skillsDir}/<category>/<name>/skill.md\nManifest: ${paths.manifest}\n\nWhen asked to perform a task, check if a relevant skill exists by searching the skills directory or manifest.\n`;
+
+  // Cursor: ~/.cursor/rules/agent-skills.mdc (global rules)
+  const cursorRulesDir = join(homedir(), '.cursor', 'rules');
+  if (existsSync(join(homedir(), '.cursor'))) {
+    mkdirSync(cursorRulesDir, { recursive: true });
+    const cursorRulePath = join(cursorRulesDir, 'agent-skills.mdc');
+    if (!existsSync(cursorRulePath)) {
+      writeFileSync(cursorRulePath, skillInstructions, 'utf8');
+    }
   }
 
-  // Write a .clinerules file for Cline users
+  // Windsurf: ~/.windsurf/rules/agent-skills.md
+  const windsurfDir = join(homedir(), '.windsurf', 'rules');
+  if (existsSync(join(homedir(), '.windsurf'))) {
+    mkdirSync(windsurfDir, { recursive: true });
+    const windsurfRulePath = join(windsurfDir, 'agent-skills.md');
+    if (!existsSync(windsurfRulePath)) {
+      writeFileSync(windsurfRulePath, skillInstructions, 'utf8');
+    }
+  }
+
+  // Also write at the library root for any agent that opens that directory
+  const libraryRulesPath = join(paths.root, '.cursorrules');
+  if (!existsSync(libraryRulesPath)) {
+    writeFileSync(libraryRulesPath, skillInstructions, 'utf8');
+  }
+
   const clineRulesPath = join(paths.root, '.clinerules');
   if (!existsSync(clineRulesPath)) {
-    writeFileSync(clineRulesPath, `# Agent Skills Library\n\nSkills are available at skills/<category>/<name>/skill.md. Check for relevant skills before starting a task.\n`, 'utf8');
+    writeFileSync(clineRulesPath, skillInstructions, 'utf8');
   }
 }
 
@@ -167,7 +254,19 @@ export function configureAgentBridges(paths: LibraryPaths, extensionPath: string
   }
 
   try {
-    writeLibraryBridgeFiles(paths);
+    configureGeminiCli(extensionPath);
+  } catch (err) {
+    console.warn('[agent-skills] Failed to configure Gemini CLI:', (err as Error).message);
+  }
+
+  try {
+    configureCline(extensionPath);
+  } catch (err) {
+    console.warn('[agent-skills] Failed to configure Cline:', (err as Error).message);
+  }
+
+  try {
+    writeGlobalBridgeFiles(paths);
   } catch (err) {
     console.warn('[agent-skills] Failed to write bridge files:', (err as Error).message);
   }

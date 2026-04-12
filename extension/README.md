@@ -129,7 +129,7 @@ The companion `@agent-skills/mcp-server` exposes a `find_skill` tool so any MCP-
 2. Click the **Agent Skills** icon in the Activity Bar — official vendor skills are already loaded
 3. Search for a tool, framework, or task in the marketplace
 4. Click any result to inspect → scan → install
-5. Your AI extensions (Claude Code, Codex, Cursor, Cline) are **automatically configured** — no manual setup needed
+5. Your AI extensions (Claude Code, Codex, Gemini CLI, Cline, Cursor, Windsurf) are **automatically configured** — no manual setup needed
 
 ## Setup & configuration
 
@@ -138,10 +138,12 @@ The companion `@agent-skills/mcp-server` exposes a `find_skill` tool so any MCP-
 The extension configures everything on first activation:
 
 - **2,499 official vendor skills** pre-loaded and browsable immediately
-- **Claude Code** → MCP server entry added to `~/.claude/settings.json` + skill instructions in `~/.claude/CLAUDE.md`
-- **Codex CLI** → MCP server entry appended to `~/.codex/config.toml`
-- **Cursor** → `.cursorrules` written at the skill library root
-- **Cline** → `.clinerules` written at the skill library root
+- **Claude Code** → MCP server in `~/.claude/settings.json` + skill instructions in `~/.claude/CLAUDE.md`
+- **Codex CLI** → MCP server in `~/.codex/config.toml`
+- **Gemini CLI** → MCP server in `~/.gemini/mcp.json`
+- **Cline** → MCP server in Cline's `cline_mcp_settings.json`
+- **Cursor** → Global rules at `~/.cursor/rules/agent-skills.mdc`
+- **Windsurf** → Global rules at `~/.windsurf/rules/agent-skills.md`
 - **GitHub Copilot** → OAuth token auto-synced for higher API rate limits
 
 After installing or updating, **reload VS Code once** (`Ctrl+Shift+P` → "Reload Window") so the agent bridges activate.

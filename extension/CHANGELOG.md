@@ -4,6 +4,32 @@ All notable changes to the Agent Skills VS Code extension are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] — 2026-04-12
+
+### Added
+
+- **Gemini CLI** auto-configuration — MCP server entry written to `~/.gemini/mcp.json`
+- **Cline** auto-configuration — MCP server entry written to Cline's `cline_mcp_settings.json`
+- **Cursor** global rules — skill discovery instructions at `~/.cursor/rules/agent-skills.mdc`
+- **Windsurf** global rules — skill discovery instructions at `~/.windsurf/rules/agent-skills.md`
+
+### Fixed
+
+- **Codex CLI** config format — changed from `[[mcp_servers]]` (array-of-tables) to `[mcp_servers.agent-skills]` (map) which is what Codex expects
+- **CLAUDE.md** duplication — marker check now prevents duplicate bridge blocks on re-activation
+
+### Summary of auto-configured agents (zero user setup)
+
+| Agent | Config method | Config location |
+|---|---|---|
+| Claude Code | MCP server + CLAUDE.md | `~/.claude/settings.json` |
+| Codex CLI | MCP server | `~/.codex/config.toml` |
+| Gemini CLI | MCP server | `~/.gemini/mcp.json` |
+| Cline | MCP server | Extension storage `cline_mcp_settings.json` |
+| Cursor | Global rules | `~/.cursor/rules/agent-skills.mdc` |
+| Windsurf | Global rules | `~/.windsurf/rules/agent-skills.md` |
+| Copilot | vscode.lm fallback | Built into extension |
+
 ## [0.3.1] — 2026-04-12
 
 ### Added
