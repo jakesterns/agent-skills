@@ -4,6 +4,28 @@ All notable changes to the Agent Skills VS Code extension are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] — 2026-04-12
+
+### Added
+
+#### Plug-and-Play AI Agent Integration
+
+- **Zero-config agent bridges** — the extension automatically configures all detected AI coding extensions on activation:
+  - **Claude Code**: MCP server entry added to `~/.claude/settings.json` + skill discovery instructions in `~/.claude/CLAUDE.md`
+  - **Codex CLI**: MCP server entry appended to `~/.codex/config.toml` (if installed)
+  - **Cursor**: `.cursorrules` written at the library root with skill discovery instructions
+  - **Cline**: `.clinerules` written at the library root with skill discovery instructions
+- All bridge configurations are idempotent, non-destructive, and non-fatal
+- Project-level `CLAUDE.md` added with development guide and key file references
+- After updating to v0.3.1, **reload VS Code once** (`Ctrl+Shift+P` → "Reload Window") — the agent bridges are configured on the next activation and persist permanently
+
+### Notes
+
+- No user action required for basic functionality — browse, search, filter, install, and create skills all work immediately
+- AI agents (Claude Code, Codex, Cursor, Cline) gain `find_skill` MCP tool access automatically after the first activation + reload
+- For enhanced semantic search: optionally set an embedding API key via `Agent Skills: Settings` (free tiers available from Jina, Cohere, Google, Mistral)
+- GitHub sign-in (one-click OAuth) raises the API rate limit from 60 to 5,000 req/hr — auto-synced from Copilot if already signed in
+
 ## [0.3.0] — 2026-04-12
 
 ### Added

@@ -129,7 +129,31 @@ The companion `@agent-skills/mcp-server` exposes a `find_skill` tool so any MCP-
 2. Click the **Agent Skills** icon in the Activity Bar — official vendor skills are already loaded
 3. Search for a tool, framework, or task in the marketplace
 4. Click any result to inspect → scan → install
-5. (Optional) Run **Agent Skills: Set API Keys** to sign in with GitHub or add an embedding provider
+5. Your AI extensions (Claude Code, Codex, Cursor, Cline) are **automatically configured** — no manual setup needed
+
+## Setup & configuration
+
+### What's automatic (zero config)
+
+The extension configures everything on first activation:
+
+- **2,499 official vendor skills** pre-loaded and browsable immediately
+- **Claude Code** → MCP server entry added to `~/.claude/settings.json` + skill instructions in `~/.claude/CLAUDE.md`
+- **Codex CLI** → MCP server entry appended to `~/.codex/config.toml`
+- **Cursor** → `.cursorrules` written at the skill library root
+- **Cline** → `.clinerules` written at the skill library root
+- **GitHub Copilot** → OAuth token auto-synced for higher API rate limits
+
+After installing or updating, **reload VS Code once** (`Ctrl+Shift+P` → "Reload Window") so the agent bridges activate.
+
+### Optional enhancements
+
+| Enhancement | How | Why |
+|---|---|---|
+| **GitHub sign-in** | `Agent Skills: Settings` → "Sign in with GitHub" | Increases API rate limit from 60 to 5,000 req/hr |
+| **Embedding API key** | `Agent Skills: Settings` → set any provider | Upgrades semantic search quality (free tiers: Jina, Cohere, Google, Mistral) |
+| **RAG runtime** | Click "Build index" when prompted | Enables vector-based semantic search over installed skills |
+| **SkillsMP API key** | `Agent Skills: Settings` → set SkillsMP key | Unlocks SkillsMP marketplace search (if you have a key) |
 
 ## Commands
 
