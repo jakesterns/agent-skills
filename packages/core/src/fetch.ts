@@ -220,10 +220,36 @@ export async function fetchSkillFromGithub(
     throw new Error(`Failed to checkout ${skillPath}: ${(err as Error).message}`);
   }
 
-  // Verify the skill path exists in the checkout
-  const sourcePath = skillPath === '.' ? cloneDir : join(cloneDir, skillPath);
-  if (!existsSync(sourcePath)) {
-    throw new Error(`Skill path not found in repository: ${skillPath}`);
+  // Verify the skill path exists in the checkout. If the exact path doesn't
+  // exist, try common directory conventions — some marketplaces (e.g.
+  // skills.sh) use flat skill identifiers that don't match the repo layout.
+  let sourcePath = skillPath === '.' ? cloneDir : join(cloneDir, skillPath);
+  if (!existsSync(sourcePath) && skillPath !== '.') {
+    const alternates = [
+      `skills/${skillPath}`,
+      `plugins/${skillPath}`,
+      `agent-skills/${skillPath}`,
+    ];
+    let resolved = false;
+    for (const alt of alternates) {
+      // Need to sparse-checkout the alternative path first
+      try {
+        const cloneGit = simpleGit(cloneDir);
+        await cloneGit.raw(['sparse-checkout', 'add', alt]);
+        await cloneGit.checkout([]);
+      } catch {
+        continue;
+      }
+      const altPath = join(cloneDir, alt);
+      if (existsSync(altPath)) {
+        sourcePath = altPath;
+        resolved = true;
+        break;
+      }
+    }
+    if (!resolved) {
+      throw new Error(`Skill path not found in repository: ${skillPath}`);
+    }
   }
 
   // Copy fetched content to the staging output directory

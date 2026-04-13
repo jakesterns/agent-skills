@@ -151,6 +151,11 @@ export class VercelSkillsAdapter implements MarketplaceAdapter {
    *   - `npx skills add owner/repo`
    *   - `https://skills.sh/owner/repo[/skill-name]`
    *   - `https://github.com/owner/repo[/...]` (passthrough)
+   *
+   * skills.sh uses flat identifiers (owner/repo/skill-slug) that don't
+   * correspond to the actual filesystem layout. The slug "electron" could
+   * live at `skills/electron/`, `electron/`, or the repo root. We probe
+   * the GitHub Contents API for the real location.
    */
   async resolveSource(id: string): Promise<ResolvedSource> {
     const cleaned = id
@@ -168,7 +173,7 @@ export class VercelSkillsAdapter implements MarketplaceAdapter {
 
     const owner = parts[0]!;
     const repo = parts[1]!;
-    const skillPath = parts.length > 2 ? parts.slice(2).join('/') : '.';
+    const slug = parts.length > 2 ? parts.slice(2).join('/') : undefined;
 
     // Verify the repo exists via GitHub API and get default branch
     const githubToken = await this.tryGithubToken();
@@ -191,12 +196,82 @@ export class VercelSkillsAdapter implements MarketplaceAdapter {
       // Soft fail — fall back to "main"
     }
 
+    // Resolve the actual skill path inside the repo. The skills.sh slug
+    // is not a filesystem path — we need to probe the GitHub Contents API
+    // to find where skill.md actually lives.
+    const skillPath = slug
+      ? await this.probeSkillPath(owner, repo, slug, defaultBranch, headers)
+      : '.';
+
     return {
       repo: `https://github.com/${owner}/${repo}.git`,
       path: skillPath,
       ref: defaultBranch,
       marketplace: this.id,
     };
+  }
+
+  /**
+   * Probe the GitHub Contents API for common skill path patterns.
+   * Returns the first path that contains a SKILL.md or skill.md file,
+   * or falls back to '.' (repo root) if none match.
+   */
+  private async probeSkillPath(
+    owner: string,
+    repo: string,
+    slug: string,
+    ref: string,
+    headers: Record<string, string>,
+  ): Promise<string> {
+    // Candidate paths, most specific first
+    const candidates = [
+      slug,                         // exact slug as path (e.g. "electron")
+      `skills/${slug}`,             // common convention
+      `plugins/${slug}`,            // Anthropic convention
+      `agent-skills/${slug}`,       // another common convention
+    ];
+
+    for (const candidate of candidates) {
+      try {
+        const url = `https://api.github.com/repos/${owner}/${repo}/contents/${candidate}?ref=${ref}`;
+        const response = await request(url, { headers });
+        if (response.statusCode === 200) {
+          const contents = (await response.body.json()) as Array<{ name: string }>;
+          // Check if the directory contains a skill.md file
+          if (Array.isArray(contents) && contents.some(
+            (f) => f.name.toLowerCase() === 'skill.md',
+          )) {
+            return candidate;
+          }
+        } else {
+          // Consume body to avoid socket leak
+          await response.body.text();
+        }
+      } catch {
+        // Path doesn't exist or API error — try next candidate
+      }
+    }
+
+    // Also check the repo root
+    try {
+      const url = `https://api.github.com/repos/${owner}/${repo}/contents/?ref=${ref}`;
+      const response = await request(url, { headers });
+      if (response.statusCode === 200) {
+        const contents = (await response.body.json()) as Array<{ name: string }>;
+        if (Array.isArray(contents) && contents.some(
+          (f) => f.name.toLowerCase() === 'skill.md',
+        )) {
+          return '.';
+        }
+      } else {
+        await response.body.text();
+      }
+    } catch {
+      // Soft fail
+    }
+
+    // Last resort — return '.' and let the fetch pipeline handle it
+    return '.';
   }
 
   // ============================================================
@@ -207,9 +282,12 @@ export class VercelSkillsAdapter implements MarketplaceAdapter {
     // skill.source is "owner/repo", skill.id is "owner/repo/skill-name"
     const repo = `https://github.com/${skill.source}.git`;
 
-    // The skill path within the repo — the part after owner/repo in the id
-    const pathParts = skill.id.replace(`${skill.source}/`, '');
-    const skillPath = pathParts || '.';
+    // skills.sh uses flat identifiers (owner/repo/skill-name) that don't
+    // correspond to the actual filesystem path inside the repo. The real
+    // path could be "skills/<name>", "<name>", ".", or something else
+    // entirely. We store the skill slug and defer path resolution to
+    // resolveSource() which probes the GitHub API for the actual location.
+    const skillSlug = skill.id.replace(`${skill.source}/`, '') || '.';
 
     return {
       id: skill.id,
@@ -217,7 +295,7 @@ export class VercelSkillsAdapter implements MarketplaceAdapter {
       description: '', // skills.sh search API doesn't return descriptions
       marketplace: this.id,
       repo,
-      path: skillPath,
+      path: skillSlug,
       ref: 'HEAD',
       stars: skill.installs,
       tags: [],

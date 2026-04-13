@@ -4,6 +4,13 @@ All notable changes to the Agent Skills VS Code extension are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.9] — 2026-04-12
+
+### Fixed
+
+- **"Skill path not found in repository" error** — the Vercel/skills.sh adapter used flat skill identifiers (e.g. `owner/repo/electron`) as repo-relative paths, but these don't match the actual directory layout (e.g. `skills/electron/`). The adapter now probes the GitHub Contents API to resolve the real path before install. As a defense-in-depth, the fetch pipeline also tries common path conventions (`skills/<name>`, `plugins/<name>`) when the initial path doesn't exist, instead of immediately failing.
+- **SkillsMP bare-name path guard** — if the SkillsMP API returns a bare skill name as the path field, it is now normalized to `'.'` to prevent the same class of fetch error.
+
 ## [0.3.8] — 2026-04-12
 
 ### Fixed

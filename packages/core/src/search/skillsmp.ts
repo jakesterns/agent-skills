@@ -218,9 +218,17 @@ export class SkillsMpAdapter implements MarketplaceAdapter {
 
   private normalizeResult(raw: SkillsMpRawSkill): SearchResult {
     const repo = raw.repo ?? raw.repository;
-    const path = raw.path ?? raw.skill_path;
+    const rawPath = raw.path ?? raw.skill_path;
     const stars = raw.stars ?? raw.stargazers_count;
     const id = raw.id ?? raw.name ?? '';
+
+    // The API sometimes returns the skill name as the path (e.g. "electron")
+    // instead of a repo-relative directory. A bare name with no slashes and
+    // no leading dot is almost certainly not a valid repo path — treat it as
+    // root-of-repo so the fetch doesn't fail.
+    const path = rawPath && !rawPath.includes('/') && rawPath !== '.'
+      ? '.'
+      : rawPath;
 
     return {
       id,
