@@ -33,6 +33,7 @@ import {
 import { commandRefreshCatalog } from './refreshCatalog.js';
 import { commandOpenSettings } from './openSettings.js';
 import { commandOpenSkillfileEditor } from './openSkillfileEditor.js';
+import { commandRepairMissing } from './repairMissing.js';
 import { commandScanInstalledSkills } from './scanTree.js';
 import { getOrCreateOutputChannel } from './outputChannel.js';
 import { setCachedContext } from './contextHolder.js';
@@ -75,6 +76,7 @@ export function registerCommands(
     { id: 'agentSkills.refreshInstalled', handler: () => commandRefreshInstalled(state) },
     { id: 'agentSkills.setApiKeys', handler: () => commandSetApiKeys(state) },
     { id: 'agentSkills.refreshCatalog', handler: () => commandRefreshCatalog(state) },
+    { id: 'agentSkills.repairMissing', handler: () => commandRepairMissing(state) },
     { id: 'agentSkills.scanInstalledSkills', handler: () => commandScanInstalledSkills(state) },
     { id: 'agentSkills.checkForUpdates', handler: () => commandCheckForUpdates(state) },
     { id: 'agentSkills.createFromTemplate', handler: () => commandCreateFromTemplate(state) },

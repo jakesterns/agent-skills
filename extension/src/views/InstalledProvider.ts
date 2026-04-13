@@ -20,6 +20,7 @@
  */
 
 import * as vscode from 'vscode';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ReferenceEntry, SkillEntry, SkillsManifest } from '@agent-skills/core';
 import { readManifest } from '@agent-skills/core';
@@ -117,9 +118,12 @@ export class InstalledProvider implements vscode.TreeDataProvider<InstalledTreeN
         const skill = node.skill;
         const label = skill.subcategory ? `${skill.name}/${skill.subcategory}` : skill.name;
         const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.None);
+        const accessible = existsSync(join(this.state.paths.root, skill.path));
         item.description = skill.source ? skill.source.marketplace : 'local';
-        item.iconPath = new vscode.ThemeIcon(skill.source ? 'cloud-download' : 'check');
-        item.tooltip = buildSkillTooltip(skill);
+        item.iconPath = accessible
+          ? new vscode.ThemeIcon('check', new vscode.ThemeColor('testing.iconPassed'))
+          : new vscode.ThemeIcon('warning', new vscode.ThemeColor('testing.iconFailed'));
+        item.tooltip = buildSkillTooltip(skill, accessible);
         item.contextValue = 'installedSkill';
         item.command = {
           command: 'agentSkills.openSkillFile',
@@ -231,7 +235,7 @@ export class InstalledProvider implements vscode.TreeDataProvider<InstalledTreeN
   }
 }
 
-function buildSkillTooltip(skill: SkillEntry): vscode.MarkdownString {
+function buildSkillTooltip(skill: SkillEntry, accessible?: boolean): vscode.MarkdownString {
   const md = new vscode.MarkdownString();
   md.appendMarkdown(`**${skill.display_name || skill.name}**\n\n`);
   if (skill.description) {
@@ -240,10 +244,15 @@ function buildSkillTooltip(skill: SkillEntry): vscode.MarkdownString {
   md.appendMarkdown(`\`${skill.install_path}\`\n\n`);
   if (skill.source) {
     md.appendMarkdown(
-      `_Installed from ${skill.source.marketplace} on ${skill.source.installed_at}_\n`,
+      `_Installed from ${skill.source.marketplace} on ${skill.source.installed_at}_\n\n`,
     );
   } else {
-    md.appendMarkdown('_Local skill_\n');
+    md.appendMarkdown('_Local skill_\n\n');
+  }
+  if (accessible === false) {
+    md.appendMarkdown('$(warning) **skill.md not found on disk** — reinstall to fix\n');
+  } else if (accessible === true) {
+    md.appendMarkdown('$(check) Accessible to LLM extensions\n');
   }
   return md;
 }
