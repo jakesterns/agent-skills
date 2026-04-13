@@ -339,7 +339,7 @@ export async function scanProvenance(
   githubToken?: string,
 ): Promise<ProvenanceReport> {
   // Extract owner/repo from URL
-  const match = repoUrl.match(/github\.com[/:]([^/]+\/[^/.\s]+?)(?:\.git)?(?:[/?#]|$)/);
+  const match = repoUrl.match(/github\.com[/:]([^/]+\/[^/\s]+?)(?:\.git)?(?:[/?#]|$)/);
   if (!match) {
     return {
       result: 'FAIL',

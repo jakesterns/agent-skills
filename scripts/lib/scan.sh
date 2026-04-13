@@ -235,7 +235,7 @@ scan_provenance() {
 
   # Extract owner/repo from GitHub URL
   local owner_repo
-  owner_repo=$(echo "$repo_url" | grep -oP 'github\.com[/:]?\K[^/]+/[^/.\s]+' | sed 's/\.git$//')
+  owner_repo=$(echo "$repo_url" | grep -oP 'github\.com[/:]?\K[^/]+/[^/\s]+' | sed 's/\.git$//')
 
   if [[ -z "$owner_repo" ]]; then
     error "Could not extract owner/repo from URL: $repo_url"
