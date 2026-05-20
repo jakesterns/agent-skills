@@ -273,6 +273,7 @@
     "vscode:prepublish": "npm run build",
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
+    "test": "vitest run",
     "package": "vsce package --no-dependencies --out agent-skills-vscode-${npm_package_version}.vsix",
     "publish": "vsce publish --no-dependencies",
     "lint": "tsc -b tsconfig.host.json tsconfig.webviews.json",
