@@ -1,0 +1,17 @@
+{
+  "name": "dependency-audit",
+  "version": "1.0.0",
+  "description": "Audits dependency files and package changes for vulnerable packages, risky upgrades, license concerns, and supply-chain exposure.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "dependencies",
+    "supply-chain",
+    "security",
+    "licenses",
+    "maintenance"
+  ]
+}

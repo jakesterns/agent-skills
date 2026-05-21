@@ -1,0 +1,17 @@
+{
+  "name": "test-failure-triage",
+  "version": "1.0.0",
+  "description": "Diagnoses failing tests, separates product regressions from flaky or stale tests, and proposes minimal fixes with verification steps.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "debugging",
+    "flaky-tests",
+    "ci",
+    "regression"
+  ]
+}

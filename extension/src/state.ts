@@ -38,6 +38,7 @@ export class ExtensionState {
   readonly paths: LibraryPaths;
   readonly secrets: VSCodeSecretBackend;
   readonly extensionUri: vscode.Uri;
+  readonly globalStorageUri: vscode.Uri;
   orchestrator: MetaOrchestrator;
 
   /** Last marketplace search results, primed by background refresh */
@@ -67,6 +68,7 @@ export class ExtensionState {
 
   constructor(context: vscode.ExtensionContext) {
     this.extensionUri = context.extensionUri;
+    this.globalStorageUri = context.globalStorageUri;
     this.paths = resolveLibraryPaths(this.readLibraryRoot());
     this.secrets = new VSCodeSecretBackend(context.secrets);
     this.orchestrator = this.buildOrchestrator();

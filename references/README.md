@@ -10,6 +10,9 @@ Non-executable context documents that agents read for background knowledge. Unli
 | [testing-patterns](testing-patterns/) | Testing strategies, patterns, and best practices |
 | [architecture](architecture/) | System design, API patterns, and structural conventions |
 | [security](security/) | Security practices, secrets management, and compliance |
+| [agent-workflows](agent-workflows/) | Suggested multi-skill routines for reviews, releases, infrastructure, and feature work |
+| [skill-quality](skill-quality/) | Quality checklist for skill metadata, safety, discoverability, and maintenance |
+| [team-skillfiles](team-skillfiles/) | Guidance for shared project and team skill sets |
 
 ## Usage
 

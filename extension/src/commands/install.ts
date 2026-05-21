@@ -33,6 +33,7 @@ import {
 import { getOrCreateOutputChannel } from './outputChannel.js';
 import { SkillDetailWebview } from '../webviews/skill-detail/SkillDetailWebview.js';
 import { getCachedContext } from './contextHolder.js';
+import { recordInsightEvent, summarizeResultForInstall } from '../insights.js';
 
 // ============================================================
 // Install from a GitHub URL
@@ -117,7 +118,7 @@ export async function commandInstallFromSearchResult(
     pluginId: result.id,
   };
 
-  await runInstallFlow(state, source, preSelectedCategory);
+  await runInstallFlow(state, source, preSelectedCategory, result);
 }
 
 // ============================================================
@@ -128,6 +129,7 @@ async function runInstallFlow(
   state: ExtensionState,
   source: InstallSource,
   preSelectedCategory?: string,
+  searchResult?: MetaSearchResult,
 ): Promise<void> {
   let categoryName: string;
   let createCategory: boolean;
@@ -199,6 +201,11 @@ async function runInstallFlow(
   }
 
   state.fireInstalledChange();
+  await recordInsightEvent(state, {
+    type: 'install',
+    ...(searchResult ? summarizeResultForInstall(searchResult) : {}),
+    source: searchResult?.repo ?? ('repoUrl' in source ? source.repoUrl : source.type),
+  });
 
   const action = await showInfo(
     `Installed: ${result.skillName} → ${result.installPath}`,

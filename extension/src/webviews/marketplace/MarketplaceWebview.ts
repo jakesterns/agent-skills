@@ -19,26 +19,31 @@
 import * as vscode from 'vscode';
 import { readManifest, GitHubCatalogAdapter } from '@agent-skills/core';
 import { BasePanel } from '../BasePanel.js';
-import type { ExtToMarketplace, FilterOptions, MarketplaceToExt } from '../shared/messages.js';
+import type { ExtToMarketplace, FilterOptions, MarketplaceToExt, SearchFilters } from '../shared/messages.js';
 import type { ExtensionState } from '../../state.js';
 import { runBackgroundRefresh } from '../../backgroundRefresh.js';
 import { commandInstallFromSearchResult } from '../../commands/install.js';
 import { SkillDetailWebview } from '../skill-detail/SkillDetailWebview.js';
+import { queryMetadata, recordInsightEvent } from '../../insights.js';
 
 export class MarketplaceWebview extends BasePanel<MarketplaceToExt, ExtToMarketplace> {
   private static current: MarketplaceWebview | undefined;
 
-  static show(context: vscode.ExtensionContext, state: ExtensionState): void {
+  static show(context: vscode.ExtensionContext, state: ExtensionState, initialQuery?: string): void {
     if (MarketplaceWebview.current) {
       MarketplaceWebview.current.reveal();
+      if (initialQuery) {
+        void MarketplaceWebview.current.runSearch(initialQuery);
+      }
       return;
     }
-    MarketplaceWebview.current = new MarketplaceWebview(context, state);
+    MarketplaceWebview.current = new MarketplaceWebview(context, state, initialQuery);
   }
 
   constructor(
     private readonly hostContext: vscode.ExtensionContext,
     private readonly state: ExtensionState,
+    private readonly initialQuery?: string,
   ) {
     const context = hostContext;
     super(context, {
@@ -55,29 +60,22 @@ export class MarketplaceWebview extends BasePanel<MarketplaceToExt, ExtToMarketp
     });
 
     // Re-render the UI whenever the marketplace cache changes
-    state.onMarketplaceRefresh(() => {
+    this.track(state.onMarketplaceRefresh(() => {
       this.sendInit();
-    });
+    }));
   }
 
   protected async handleMessage(msg: MarketplaceToExt): Promise<void> {
     switch (msg.type) {
       case 'ready':
         this.sendInit();
+        if (this.initialQuery) {
+          await this.runSearch(this.initialQuery);
+        }
         break;
 
       case 'search':
-        this.post({ type: 'searchStart', query: msg.query });
-        try {
-          const report = await this.state.orchestrator.searchAll({
-            query: msg.query,
-            limit: 50,
-            ...(msg.filters ?? {}),
-          });
-          this.post({ type: 'searchResults', report });
-        } catch (err) {
-          this.post({ type: 'searchError', error: (err as Error).message });
-        }
+        await this.runSearch(msg.query, msg.filters);
         break;
 
       case 'refreshAll':
@@ -127,5 +125,24 @@ export class MarketplaceWebview extends BasePanel<MarketplaceToExt, ExtToMarketp
       enabledMarketplaces: this.state.orchestrator.listAdapters().map((a) => a.id),
       filterOptions,
     });
+  }
+
+  private async runSearch(query: string, filters?: SearchFilters): Promise<void> {
+    this.post({ type: 'searchStart', query });
+    try {
+      const report = await this.state.orchestrator.searchAll({
+        query,
+        limit: 50,
+        ...(filters ?? {}),
+      });
+      await recordInsightEvent(this.state, {
+        type: 'marketplace-search',
+        ...queryMetadata(query),
+        resultCount: report.results.length,
+      });
+      this.post({ type: 'searchResults', report });
+    } catch (err) {
+      this.post({ type: 'searchError', error: (err as Error).message });
+    }
   }
 }

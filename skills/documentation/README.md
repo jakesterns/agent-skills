@@ -4,7 +4,11 @@ Skills for generating and maintaining documentation.
 
 ## Skills
 
-*No skills added yet. See [CONTRIBUTING.md](../../CONTRIBUTING.md) for how to add one.*
+| Skill | Description |
+|---|---|
+| [api-documentation](api-documentation/) | Creates or reviews API docs, examples, schemas, errors, auth, and compatibility behavior |
+| [repo-onboarding](repo-onboarding/) | Summarizes repository architecture, commands, conventions, workflows, and safe first tasks |
+| [skill-authoring](skill-authoring/) | Helps create, review, and improve reusable agent skill markdown |
 
 ## Purpose
 

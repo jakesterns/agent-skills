@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { LibraryPaths } from '@agent-skills/core';
+import type { BridgeStatusRow } from './webviews/shared/messages.js';
 
 // ============================================================
 // MCP server command — local path until npm publish
@@ -330,4 +331,147 @@ export function configureAgentBridges(paths: LibraryPaths, extensionPath: string
   } catch (err) {
     console.warn('[agent-skills] Failed to write bridge files:', (err as Error).message);
   }
+}
+
+// ============================================================
+// Bridge health reporting
+// ============================================================
+
+function hasExpectedMcpCommand(value: unknown, extensionPath: string): boolean {
+  const server = value as Record<string, unknown> | undefined;
+  if (!server) return false;
+  const expected = getMcpServerCommand(extensionPath);
+  return server.command === expected.command
+    && JSON.stringify(server.args ?? []) === JSON.stringify(expected.args);
+}
+
+function readJsonFile(path: string): Record<string, unknown> | null {
+  try {
+    if (!existsSync(path)) return null;
+    return JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+function hasFileMarker(path: string, marker: string): boolean {
+  try {
+    return existsSync(path) && readFileSync(path, 'utf8').includes(marker);
+  } catch {
+    return false;
+  }
+}
+
+function bridgeStatus(
+  id: string,
+  label: string,
+  status: BridgeStatusRow['status'],
+  detail: string,
+  configPath?: string,
+): BridgeStatusRow {
+  return { id, label, status, detail, configPath };
+}
+
+/**
+ * Return a user-facing snapshot of every bridge the extension knows how to
+ * configure. This is read-only so the welcome panel can explain what happened
+ * without touching user config until the user chooses repair.
+ */
+export function getAgentBridgeStatuses(
+  paths: LibraryPaths,
+  extensionPath: string,
+): BridgeStatusRow[] {
+  const rows: BridgeStatusRow[] = [];
+
+  const claudeDir = join(homedir(), '.claude');
+  const claudeConfigPath = join(homedir(), '.claude.json');
+  if (existsSync(claudeDir)) {
+    const config = readJsonFile(claudeConfigPath);
+    const mcpServers = (config?.mcpServers ?? {}) as Record<string, unknown>;
+    const configured = hasExpectedMcpCommand(mcpServers['agent-skills'], extensionPath);
+    const claudeMdPath = join(claudeDir, 'CLAUDE.md');
+    rows.push(bridgeStatus(
+      'claude-code',
+      'Claude Code',
+      configured && hasFileMarker(claudeMdPath, '<!-- agent-skills-bridge -->') ? 'configured' : 'stale',
+      configured
+        ? 'MCP server is registered and skill instructions are present.'
+        : 'Claude Code was detected, but the Agent Skills bridge needs refresh.',
+      claudeConfigPath,
+    ));
+  } else {
+    rows.push(bridgeStatus('claude-code', 'Claude Code', 'missing', 'Claude Code config directory was not found.'));
+  }
+
+  const codexDir = join(homedir(), '.codex');
+  const codexConfigPath = join(codexDir, 'config.toml');
+  if (existsSync(codexDir)) {
+    const config = existsSync(codexConfigPath) ? readFileSync(codexConfigPath, 'utf8') : '';
+    rows.push(bridgeStatus(
+      'codex',
+      'Codex CLI',
+      config.includes('[mcp_servers.agent-skills]') ? 'configured' : 'available',
+      config.includes('[mcp_servers.agent-skills]')
+        ? 'MCP server is registered in Codex config.'
+        : 'Codex was detected. Create a config file or run repair to register the MCP server.',
+      codexConfigPath,
+    ));
+  } else {
+    rows.push(bridgeStatus('codex', 'Codex CLI', 'missing', 'Codex config directory was not found.'));
+  }
+
+  const geminiDir = join(homedir(), '.gemini');
+  const geminiConfigPath = join(geminiDir, 'mcp.json');
+  if (existsSync(geminiDir)) {
+    const config = readJsonFile(geminiConfigPath);
+    const servers = (config?.servers ?? {}) as Record<string, unknown>;
+    const configured = hasExpectedMcpCommand(servers['agent-skills'], extensionPath);
+    rows.push(bridgeStatus(
+      'gemini',
+      'Gemini CLI',
+      configured ? 'configured' : 'stale',
+      configured
+        ? 'MCP server is registered in Gemini config.'
+        : 'Gemini was detected, but the Agent Skills MCP entry is missing or stale.',
+      geminiConfigPath,
+    ));
+  } else {
+    rows.push(bridgeStatus('gemini', 'Gemini CLI', 'missing', 'Gemini config directory was not found.'));
+  }
+
+  const cursorRulePath = join(homedir(), '.cursor', 'rules', 'agent-skills.mdc');
+  const hasCursor = existsSync(join(homedir(), '.cursor'));
+  rows.push(bridgeStatus(
+    'cursor',
+    'Cursor',
+    hasCursor ? existsSync(cursorRulePath) ? 'configured' : 'available' : 'missing',
+    existsSync(cursorRulePath)
+      ? 'Global rule points Cursor at the skill library.'
+      : 'Cursor global rules were not found.',
+    cursorRulePath,
+  ));
+
+  const windsurfRulePath = join(homedir(), '.windsurf', 'rules', 'agent-skills.md');
+  const hasWindsurf = existsSync(join(homedir(), '.windsurf'));
+  rows.push(bridgeStatus(
+    'windsurf',
+    'Windsurf',
+    hasWindsurf ? existsSync(windsurfRulePath) ? 'configured' : 'available' : 'missing',
+    existsSync(windsurfRulePath)
+      ? 'Global rule points Windsurf at the skill library.'
+      : 'Windsurf global rules were not found.',
+    windsurfRulePath,
+  ));
+
+  rows.push(bridgeStatus(
+    'library-rules',
+    'Library Rules',
+    existsSync(join(paths.root, '.cursorrules')) || existsSync(join(paths.root, '.clinerules'))
+      ? 'configured'
+      : 'stale',
+    'Fallback rule files help agents that inspect the library directory directly.',
+    paths.root,
+  ));
+
+  return rows;
 }

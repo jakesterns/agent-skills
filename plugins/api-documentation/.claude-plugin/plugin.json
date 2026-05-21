@@ -1,0 +1,17 @@
+{
+  "name": "api-documentation",
+  "version": "1.0.0",
+  "description": "Creates or reviews API documentation for endpoints, SDKs, schemas, examples, errors, authentication, and compatibility behavior.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "api",
+    "documentation",
+    "openapi",
+    "sdk",
+    "examples"
+  ]
+}

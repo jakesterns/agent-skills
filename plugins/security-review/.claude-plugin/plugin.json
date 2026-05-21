@@ -1,0 +1,17 @@
+{
+  "name": "security-review",
+  "version": "1.0.0",
+  "description": "Reviews application code for security vulnerabilities, unsafe data handling, secret exposure, and risky defaults before merge or release.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "review",
+    "vulnerabilities",
+    "secrets",
+    "compliance"
+  ]
+}

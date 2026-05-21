@@ -7,6 +7,9 @@ Skills for reviewing, analyzing, and improving code quality.
 | Skill | Description |
 |---|---|
 | [code-review](code-review/) | Reviews code changes for quality, correctness, and style issues |
+| [dependency-audit](dependency-audit/) | Audits dependency changes for supply-chain, license, maintenance, and security risk |
+| [migration-planner](migration-planner/) | Plans safe framework, library, API, database, or architecture migrations |
+| [security-review](security-review/) | Reviews code for vulnerabilities, unsafe data handling, secret exposure, and risky defaults |
 
 ## Add More Skills
 

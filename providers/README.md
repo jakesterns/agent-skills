@@ -7,10 +7,10 @@ Setup and configuration guides for consuming agent-skills from each supported AI
 | Provider | Guide | Status |
 |---|---|---|
 | [Claude Code](claude-code.md) | Anthropic's CLI agent | Active |
-| [Codex](codex.md) | OpenAI's coding agent | Planned |
-| [GitHub Copilot](copilot.md) | GitHub's AI pair programmer | Planned |
-| [OpenClaw](openclaw.md) | OpenClaw agent framework | Planned |
-| [Hermes Agent](hermes-agent.md) | Hermes agent framework | Planned |
+| [Codex](codex.md) | OpenAI's coding agent | Active via MCP bridge |
+| [GitHub Copilot](copilot.md) | GitHub's AI pair programmer | Active for VS Code LLM/search integration |
+| [OpenClaw](openclaw.md) | OpenClaw agent framework | Planned guide |
+| [Hermes Agent](hermes-agent.md) | Hermes agent framework | Planned guide |
 
 ## How Providers Consume This Repo
 

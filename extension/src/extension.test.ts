@@ -67,6 +67,13 @@ vi.mock('./agentBridge.js', () => ({
   configureAgentBridges,
 }));
 
+const maybeShowFirstRun = vi.fn().mockResolvedValue(undefined);
+vi.mock('./webviews/welcome/WelcomeWebview.js', () => ({
+  WelcomeWebview: {
+    maybeShowFirstRun,
+  },
+}));
+
 describe('extension activation', () => {
   beforeEach(() => {
     subscriptions.length = 0;
@@ -89,6 +96,7 @@ describe('extension activation', () => {
     expect(configureAgentBridges).toHaveBeenCalledWith({ libraryRoot: '/tmp/agent-skills' }, '/extension');
     expect(syncGitHubTokenFromSession).toHaveBeenCalledWith(expect.anything());
     expect(runBackgroundRefresh).not.toHaveBeenCalled();
+    expect(maybeShowFirstRun).toHaveBeenCalledWith(expect.objectContaining({ subscriptions }), expect.anything());
 
     subscriptions[0].dispose();
     expect(disposeState).toHaveBeenCalledTimes(1);

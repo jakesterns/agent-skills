@@ -4,7 +4,10 @@ Skills for managing git operations, pull requests, and release processes.
 
 ## Skills
 
-*No skills added yet. See [CONTRIBUTING.md](../../CONTRIBUTING.md) for how to add one.*
+| Skill | Description |
+|---|---|
+| [pr-description](pr-description/) | Writes clear pull request descriptions from diffs, commits, and implementation notes |
+| [release-notes](release-notes/) | Produces release notes and changelog entries from commits, PRs, or diffs |
 
 ## Purpose
 

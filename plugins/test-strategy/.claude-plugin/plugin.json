@@ -1,0 +1,17 @@
+{
+  "name": "test-strategy",
+  "version": "1.0.0",
+  "description": "Designs a focused test plan for a feature, bug fix, refactor, or release by choosing the right unit, integration, end-to-end, and regression tests.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "coverage",
+    "strategy",
+    "regression",
+    "quality"
+  ]
+}

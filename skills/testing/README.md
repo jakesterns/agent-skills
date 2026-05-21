@@ -4,7 +4,10 @@ Skills for generating, running, and analyzing tests.
 
 ## Skills
 
-*No skills added yet. See [CONTRIBUTING.md](../../CONTRIBUTING.md) for how to add one.*
+| Skill | Description |
+|---|---|
+| [test-failure-triage](test-failure-triage/) | Diagnoses failing tests, flaky tests, and regression signals |
+| [test-strategy](test-strategy/) | Designs focused test plans for features, fixes, refactors, and releases |
 
 ## Purpose
 

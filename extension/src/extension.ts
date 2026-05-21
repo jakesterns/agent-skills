@@ -22,6 +22,7 @@ import { registerCommands } from './commands/index.js';
 import { runBackgroundRefresh } from './backgroundRefresh.js';
 import { syncGitHubTokenFromSession } from './githubAuth.js';
 import { configureAgentBridges } from './agentBridge.js';
+import { WelcomeWebview } from './webviews/welcome/WelcomeWebview.js';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const state = new ExtensionState(context);
@@ -82,6 +83,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       console.warn('[agent-skills] background refresh failed:', err);
     });
   }
+
+  // === First-run onboarding ===
+  void WelcomeWebview.maybeShowFirstRun(context, state).catch((err) => {
+    console.warn('[agent-skills] welcome panel failed:', err);
+  });
 
   // === Phase 7 RAG bootstrap ===
   // Deferred: RAG initialization only happens when the user explicitly

@@ -1,0 +1,17 @@
+{
+  "name": "ci-failure-triage",
+  "version": "1.0.0",
+  "description": "Diagnoses CI/CD failures from logs and workflow files, identifies likely root cause, and recommends minimal fixes or retry guidance.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "ci",
+    "github-actions",
+    "debugging",
+    "deployment",
+    "automation"
+  ]
+}

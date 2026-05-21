@@ -1,0 +1,161 @@
+@import '../../shared/theme.css';
+
+.updates-app {
+  min-height: 100vh;
+  padding: 24px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+}
+
+.updates-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: end;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+p {
+  margin: 0;
+  color: var(--vscode-descriptionForeground);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: 1px solid var(--vscode-button-border, transparent);
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.notice,
+.error-banner {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--vscode-inputValidation-infoBackground, var(--vscode-sideBar-background));
+  border: 1px solid var(--vscode-inputValidation-infoBorder, var(--vscode-panel-border));
+}
+
+.error-banner {
+  background: var(--vscode-inputValidation-errorBackground);
+  border-color: var(--vscode-inputValidation-errorBorder);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.summary-item {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 6px;
+  padding: 10px;
+  background: var(--vscode-sideBar-background);
+}
+
+.summary-item span {
+  display: block;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.summary-item strong {
+  font-size: 20px;
+}
+
+.updates-table {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.table-head,
+.table-row {
+  display: grid;
+  grid-template-columns: 150px 180px minmax(0, 1fr) 80px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+}
+
+.table-head {
+  background: var(--vscode-sideBar-background);
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.table-row + .table-row {
+  border-top: 1px solid var(--vscode-panel-border);
+}
+
+.status {
+  border-radius: 999px;
+  padding: 2px 8px;
+  width: fit-content;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  font-size: 11px;
+}
+
+.status.update-available {
+  background: var(--vscode-charts-yellow, #cca700);
+  color: var(--vscode-editor-background);
+}
+
+.status.conflict,
+.status.check-failed {
+  background: var(--vscode-testing-iconFailed, #f44);
+}
+
+.status.up-to-date {
+  background: var(--vscode-testing-iconPassed, #388a34);
+}
+
+@media (max-width: 860px) {
+  .updates-header,
+  .table-head,
+  .table-row {
+    display: block;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .table-head {
+    display: none;
+  }
+
+  .table-row > * {
+    display: block;
+    margin-bottom: 8px;
+  }
+}

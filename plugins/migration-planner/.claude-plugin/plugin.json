@@ -1,0 +1,17 @@
+{
+  "name": "migration-planner",
+  "version": "1.0.0",
+  "description": "Plans safe framework, library, API, database, or architecture migrations with phased rollout, compatibility checks, and rollback strategy.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "migration",
+    "refactoring",
+    "planning",
+    "compatibility",
+    "rollout"
+  ]
+}

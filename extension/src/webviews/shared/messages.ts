@@ -22,6 +22,55 @@ import type {
 } from '@agent-skills/core';
 
 // ============================================================
+// Welcome / onboarding webview
+// ============================================================
+
+export interface BridgeStatusRow {
+  id: string;
+  label: string;
+  status: 'configured' | 'available' | 'missing' | 'stale' | 'error';
+  detail: string;
+  configPath?: string;
+}
+
+export interface WorkspaceSignal {
+  id: string;
+  label: string;
+  reason: string;
+  query: string;
+}
+
+export interface RecommendationGroup {
+  id: string;
+  title: string;
+  reason: string;
+  query: string;
+  results: MetaSearchResult[];
+}
+
+export type WelcomeToExt =
+  | { type: 'ready' }
+  | { type: 'refresh' }
+  | { type: 'repairBridges' }
+  | { type: 'openMarketplace'; query?: string }
+  | { type: 'openSettings' }
+  | { type: 'openSkillfile' }
+  | { type: 'openDetail'; result: MetaSearchResult }
+  | { type: 'install'; result: MetaSearchResult; category: string };
+
+export type ExtToWelcome =
+  | {
+      type: 'init';
+      libraryRoot: string;
+      isFirstRun: boolean;
+      bridgeStatuses: BridgeStatusRow[];
+      workspaceSignals: WorkspaceSignal[];
+      recommendations: RecommendationGroup[];
+    }
+  | { type: 'loading'; message: string }
+  | { type: 'error'; message: string };
+
+// ============================================================
 // Marketplace search webview
 // ============================================================
 
@@ -212,4 +261,101 @@ export type ExtToSkillfileEditor =
   | { type: 'init'; rows: SkillfileRow[]; totals: { ok: number; pending: number; failed: number; drift: number } }
   | { type: 'updated'; rows: SkillfileRow[]; totals: { ok: number; pending: number; failed: number; drift: number } }
   | { type: 'restoreProgress'; name: string; status: 'installing' | 'success' | 'failed'; error?: string }
+  | { type: 'error'; message: string };
+
+// ============================================================
+// Updates webview
+// ============================================================
+
+export interface UpdateRow {
+  name: string;
+  status: string;
+  message: string;
+  repo: string | null;
+  installPath: string;
+  isLocallyModified: boolean;
+}
+
+export interface UpdateSummary {
+  totalInstalled: number;
+  updatesAvailable: number;
+  locallyModified: number;
+  conflicts: number;
+  upToDate: number;
+  localOnly: number;
+  checkFailed: number;
+}
+
+export type UpdatesToExt =
+  | { type: 'ready' }
+  | { type: 'refresh' }
+  | { type: 'updateAllSafe' }
+  | { type: 'openSkill'; installPath: string };
+
+export type ExtToUpdates =
+  | { type: 'loading'; message: string }
+  | { type: 'init'; summary: UpdateSummary; rows: UpdateRow[] }
+  | { type: 'updateProgress'; name: string; status: 'updating' | 'success' | 'failed'; error?: string }
+  | { type: 'error'; message: string };
+
+// ============================================================
+// Insights / Skill Doctor webview
+// ============================================================
+
+export interface InsightIssueRow {
+  severity: 'info' | 'warn' | 'error';
+  code: string;
+  title: string;
+  detail: string;
+  skillName?: string;
+  installPath?: string;
+}
+
+export interface InsightSkillRow {
+  name: string;
+  category: string;
+  installPath: string;
+  providerCount: number;
+  tagCount: number;
+  descriptionLength: number;
+  installedAt?: string;
+  marketplace?: string;
+  issues: InsightIssueRow[];
+}
+
+export interface InsightsUiSnapshot {
+  generatedAt: string;
+  totals: {
+    skills: number;
+    references: number;
+    categories: number;
+    localOnly: number;
+    marketplaceInstalled: number;
+    recentSearches: number;
+    installsTracked: number;
+    issues: number;
+    warnings: number;
+    errors: number;
+  };
+  topQueries: Array<{ queryPreview: string; count: number }>;
+  recentEvents: Array<{
+    type: string;
+    at: string;
+    queryPreview?: string;
+    skillName?: string;
+    marketplace?: string;
+    resultCount?: number;
+    source?: string;
+  }>;
+  skillRows: InsightSkillRow[];
+  issues: InsightIssueRow[];
+}
+
+export type InsightsToExt =
+  | { type: 'ready' }
+  | { type: 'refresh' }
+  | { type: 'openSkill'; installPath: string };
+
+export type ExtToInsights =
+  | { type: 'init'; snapshot: InsightsUiSnapshot }
   | { type: 'error'; message: string };

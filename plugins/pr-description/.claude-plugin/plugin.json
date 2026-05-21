@@ -1,0 +1,17 @@
+{
+  "name": "pr-description",
+  "version": "1.0.0",
+  "description": "Writes clear pull request descriptions from diffs, commits, or implementation notes, including summary, motivation, testing, risks, and rollout.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "pull-request",
+    "git",
+    "review",
+    "communication",
+    "release"
+  ]
+}

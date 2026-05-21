@@ -29,6 +29,7 @@ import type { ExtensionState } from '../../state.js';
 import { inspectRuntime } from '../../ragRuntimeInstaller.js';
 import { bootstrapRagIndex } from '../../ragBootstrap.js';
 import { isLmRankerAvailable, rankSkillsWithLm } from '../../lmRanker.js';
+import { queryMetadata, recordInsightEvent } from '../../insights.js';
 
 export class FindWebview extends BasePanel<FindToExt, ExtToFind> {
   private static current: FindWebview | undefined;
@@ -59,15 +60,15 @@ export class FindWebview extends BasePanel<FindToExt, ExtToFind> {
 
     // Refresh the UI whenever a reindex finishes elsewhere (e.g. via the
     // activation bootstrap or an install)
-    state.onRagIndexReady(() => {
+    this.track(state.onRagIndexReady(() => {
       void this.sendStatus();
-    });
+    }));
 
-    state.onInstalledChange(() => {
+    this.track(state.onInstalledChange(() => {
       // The install pipeline updates the index inline; refresh the status
       // pill so the chunk count is accurate
       void this.sendStatus();
-    });
+    }));
   }
 
   protected async handleMessage(msg: FindToExt): Promise<void> {
@@ -212,6 +213,11 @@ export class FindWebview extends BasePanel<FindToExt, ExtToFind> {
         }));
 
         this.post({ type: 'searchResults', results: rows, query });
+        await recordInsightEvent(this.state, {
+          type: 'semantic-find',
+          ...queryMetadata(query),
+          resultCount: rows.length,
+        });
         return;
       }
 
@@ -220,6 +226,11 @@ export class FindWebview extends BasePanel<FindToExt, ExtToFind> {
       if (lmAvailable) {
         const rows = await rankSkillsWithLm(this.state.paths, query, limit);
         this.post({ type: 'searchResults', results: rows, query });
+        await recordInsightEvent(this.state, {
+          type: 'semantic-find',
+          ...queryMetadata(query),
+          resultCount: rows.length,
+        });
         return;
       }
 

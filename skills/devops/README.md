@@ -4,7 +4,11 @@ Skills for infrastructure, deployment, and CI/CD operations.
 
 ## Skills
 
-*No skills added yet. See [CONTRIBUTING.md](../../CONTRIBUTING.md) for how to add one.*
+| Skill | Description |
+|---|---|
+| [ci-failure-triage](ci-failure-triage/) | Diagnoses CI/CD failures and recommends minimal workflow or code fixes |
+| [docker-hardening](docker-hardening/) | Reviews Dockerfiles and container configuration for security and reliability |
+| [terraform-plan-review](terraform-plan-review/) | Reviews Terraform plans and IaC diffs for risky infrastructure changes |
 
 ## Purpose
 

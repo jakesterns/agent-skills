@@ -1,0 +1,17 @@
+{
+  "name": "repo-onboarding",
+  "version": "1.0.0",
+  "description": "Summarizes a repository for humans or AI agents by mapping architecture, commands, conventions, key files, workflows, and safe first tasks.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "onboarding",
+    "documentation",
+    "architecture",
+    "repository",
+    "agents"
+  ]
+}

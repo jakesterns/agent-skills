@@ -1,0 +1,17 @@
+{
+  "name": "terraform-plan-review",
+  "version": "1.0.0",
+  "description": "Reviews Terraform plans and IaC diffs for risky infrastructure changes, destructive actions, security exposure, drift, and rollout concerns.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "terraform",
+    "infrastructure",
+    "devops",
+    "security",
+    "review"
+  ]
+}

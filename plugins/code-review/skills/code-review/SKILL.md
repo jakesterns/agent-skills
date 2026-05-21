@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Reviews code changes for quality, correctness, style, and potential issues. Provides actionable feedback with specific file and line references.
+description: Reviews code changes for quality, correctness, style, and potential issues.
 ---
 
 # Code Review

@@ -12,6 +12,16 @@ Executable agent skills organized by category. Each skill contains a `skill.md` 
 | [documentation](documentation/) | Docstrings, API docs, and README generation |
 | [devops](devops/) | Docker, CI/CD, deployment, and infrastructure |
 
+## Bundled Skills
+
+This repository now ships a practical starter library of bundled skills:
+
+- Code Quality: `code-review`, `security-review`, `dependency-audit`, `migration-planner`
+- Testing: `test-strategy`, `test-failure-triage`
+- Git Workflow: `pr-description`, `release-notes`
+- DevOps: `terraform-plan-review`, `ci-failure-triage`, `docker-hardening`
+- Documentation: `api-documentation`, `repo-onboarding`, `skill-authoring`
+
 ## Installing Skills from Marketplaces
 
 You can install skills from [SkillsMP](https://skillsmp.com) and other GitHub-hosted repositories using the automated CLI:

@@ -1,0 +1,17 @@
+{
+  "name": "docker-hardening",
+  "version": "1.0.0",
+  "description": "Reviews Dockerfiles and container configuration for security, reproducibility, image size, runtime permissions, and deployment reliability.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "docker",
+    "containers",
+    "security",
+    "devops",
+    "optimization"
+  ]
+}

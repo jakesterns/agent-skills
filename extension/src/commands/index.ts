@@ -35,6 +35,8 @@ import { commandOpenSettings } from './openSettings.js';
 import { commandOpenSkillfileEditor } from './openSkillfileEditor.js';
 import { commandRepairMissing } from './repairMissing.js';
 import { commandScanInstalledSkills } from './scanTree.js';
+import { commandOpenWelcome } from './welcome.js';
+import { commandOpenInsights } from './insights.js';
 import { getOrCreateOutputChannel } from './outputChannel.js';
 import { setCachedContext } from './contextHolder.js';
 
@@ -55,6 +57,8 @@ export function registerCommands(
 
   const specs: CommandSpec[] = [
     { id: 'agentSkills.search', handler: () => commandSearch(state) },
+    { id: 'agentSkills.openWelcome', handler: () => commandOpenWelcome(state) },
+    { id: 'agentSkills.openInsights', handler: () => commandOpenInsights(state) },
     { id: 'agentSkills.find', handler: () => commandFind(state) },
     { id: 'agentSkills.scanOnly', handler: () => commandScanOnly(state) },
     { id: 'agentSkills.installFromUrl', handler: () => commandInstallFromUrl(state) },

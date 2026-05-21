@@ -11,6 +11,7 @@ src/**
 .gitignore
 .eslintrc.json
 esbuild.mjs
+scripts/**
 tsconfig.json
 tsconfig.host.json
 tsconfig.webviews.json

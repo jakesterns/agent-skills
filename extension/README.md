@@ -1,6 +1,6 @@
 # Agent Skills for VS Code
 
-Browse, search, and install **1,625+ official vendor skills** from companies like Anthropic, Microsoft, OpenAI, Vercel, Firebase, Stripe, and 20+ more — plus **91,000+ community skills** from Vercel skills.sh — all from inside VS Code. Every install runs through a 9-stage security pipeline before any files touch your library.
+Browse, search, and install **2,513+ official and first-party skills** from companies like Anthropic, Microsoft, OpenAI, Vercel, Firebase, Stripe, and 20+ more — plus **91,000+ community skills** from Vercel skills.sh — all from inside VS Code. Every install runs through a 9-stage security pipeline before any files touch your library.
 
 ![Marketplace Browse](https://raw.githubusercontent.com/jakesterns/agent-skills/main/extension/media/screenshots/marketplace-browse.png)
 
@@ -10,7 +10,17 @@ AI agent skills are scattered across multiple marketplaces and GitHub repos with
 
 ## Features
 
-### Marketplace with 1,625+ pre-loaded official skills
+### Guided Get Started panel
+
+On first launch, Agent Skills opens a guided setup panel with starter packs, bridge health, library status, and workspace-aware recommendations. Open it any time with **Agent Skills: Get Started**.
+
+The panel detects common project signals such as Node/TypeScript, Python, Docker, Terraform, GitHub Actions, and dbt, then recommends relevant catalog searches and trusted starter skills.
+
+### Bundled starter skill library
+
+Agent Skills includes fourteen first-party skill markdown files and three reference documents in this repository, so users have useful content available immediately. Bundled skills cover security review, dependency audit, migration planning, test strategy, test failure triage, PR descriptions, release notes, Terraform plan review, CI failure triage, Docker hardening, API documentation, repo onboarding, skill authoring, and general code review.
+
+### Marketplace with 2,513+ pre-loaded official and first-party skills
 
 On first launch, the marketplace is pre-populated with skills from **28 official vendors** including Anthropic, Microsoft, OpenAI, Vercel, Firebase, Stripe, Cloudflare, Supabase, and more. No configuration needed — browse immediately.
 
@@ -84,6 +94,20 @@ Visual manager for your Skillfile entries. See installation status at a glance, 
 
 ![Skillfile Editor](https://raw.githubusercontent.com/jakesterns/agent-skills/main/extension/media/screenshots/skillfile-editor.png)
 
+### Insights & Skill Doctor
+
+Open **Agent Skills: Insights & Skill Doctor** to inspect local-only metadata about your skill library:
+
+- Skill Doctor flags missing skill files, short descriptions, sparse tags, missing provider metadata, duplicate names, local-only skills, large files, and older installs that should be rechecked
+- Usage insights summarize local marketplace searches, semantic-find searches, recommendation opens, and installs
+- Per-skill metadata rows show tags, provider coverage, issue counts, category, source marketplace, and install path
+
+Insights are stored locally in VS Code global storage. They are not sent to any service.
+
+### Update manager
+
+Open **Agent Skills: Check for Updates** to review upstream update status in a graphical panel. The update manager shows safe updates, local modifications, conflicts, failed checks, and local-only skills, then lets you apply all safe updates inside VS Code.
+
 ### Semantic search (RAG-powered)
 
 Type a natural-language description and find the best matching installed skill in milliseconds. The retrieval engine supports **16 embedding backends** — from cloud APIs to a bundled local model that works offline.
@@ -137,8 +161,8 @@ The companion `@agent-skills/mcp-server` exposes a `find_skill` tool so any MCP-
 
 The extension configures everything on first activation:
 
-- **2,499 official vendor skills** pre-loaded and browsable immediately
-- **Claude Code** → MCP server in `~/.claude/settings.json` + skill instructions in `~/.claude/CLAUDE.md`
+- **2,513 official and first-party skills** pre-loaded and browsable immediately
+- **Claude Code** → MCP server in `~/.claude.json` + skill instructions in `~/.claude/CLAUDE.md`
 - **Codex CLI** → MCP server in `~/.codex/config.toml`
 - **Gemini CLI** → MCP server in `~/.gemini/mcp.json`
 - **Cline** → MCP server in Cline's `cline_mcp_settings.json`
@@ -163,8 +187,10 @@ After installing or updating, **reload VS Code once** (`Ctrl+Shift+P` → "Reloa
 
 | Command | Action |
 |---|---|
+| `Agent Skills: Get Started` | Open onboarding, starter packs, bridge health, and workspace recommendations |
 | `Agent Skills: Search Marketplace` | Open the marketplace search panel |
 | `Agent Skills: Find (Semantic Search)` | RAG-powered search over installed skills |
+| `Agent Skills: Insights & Skill Doctor` | Open local usage insights and library health analysis |
 | `Agent Skills: Install from GitHub URL` | Install from a direct repo URL |
 | `Agent Skills: Install from Plugin Command` | Paste a `name@marketplace` plugin identifier |
 | `Agent Skills: Scan Skill (Without Installing)` | Run the security pipeline only |
@@ -179,7 +205,7 @@ After installing or updating, **reload VS Code once** (`Ctrl+Shift+P` → "Reloa
 | `Agent Skills: Set API Keys` | Manage credentials (legacy QuickPick) |
 | `Agent Skills: Settings` | Open graphical settings panel |
 | `Agent Skills: Edit Skillfile` | Open visual Skillfile editor |
-| `Agent Skills: Check for Updates` | Check installed skills for upstream changes |
+| `Agent Skills: Check for Updates` | Open the graphical update manager for installed skills |
 | `Agent Skills: Create Skill (from template)` | Scaffold a skill from a built-in template |
 | `Agent Skills: Create Skill (from description)` | Generate a skill using AI from a description |
 | `Agent Skills: Create Skill (from docs)` | Extract a skill from pasted documentation |

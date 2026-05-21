@@ -1,8 +1,8 @@
 {
   "name": "agent-skills-vscode",
   "displayName": "Agent Skills Marketplace & Manager",
-  "description": "Browse 2,499+ official vendor skills, search 91K+ community skills, scaffold new skills with AI, and install with security scanning. Features a graphical settings panel, Skillfile editor, skill builder (from templates, descriptions, or docs), 16 embedding backends, GitHub OAuth, quality badges, and rich filters.",
-  "version": "0.3.11",
+  "description": "Browse 2,513+ official and first-party skills, search 91K+ community skills, scaffold new skills with AI, and install with security scanning. Features guided onboarding, workspace recommendations, bridge health, Skill Doctor insights, a graphical update manager, Skillfile editor, 16 embedding backends, GitHub OAuth, quality badges, and rich filters.",
+  "version": "0.4.0",
   "publisher": "jakesterns",
   "repository": {
     "type": "git",
@@ -69,6 +69,16 @@
       ]
     },
     "commands": [
+      {
+        "command": "agentSkills.openWelcome",
+        "title": "Agent Skills: Get Started",
+        "icon": "$(home)"
+      },
+      {
+        "command": "agentSkills.openInsights",
+        "title": "Agent Skills: Insights & Skill Doctor",
+        "icon": "$(graph)"
+      },
       {
         "command": "agentSkills.search",
         "title": "Agent Skills: Search Marketplace",
@@ -188,6 +198,11 @@
     "menus": {
       "view/title": [
         {
+          "command": "agentSkills.openWelcome",
+          "when": "view == agentSkillsMarketplace",
+          "group": "navigation@0"
+        },
+        {
           "command": "agentSkills.search",
           "when": "view == agentSkillsMarketplace",
           "group": "navigation@1"
@@ -201,6 +216,11 @@
           "command": "agentSkills.find",
           "when": "view == agentSkillsInstalled",
           "group": "navigation@1"
+        },
+        {
+          "command": "agentSkills.openInsights",
+          "when": "view == agentSkillsInstalled",
+          "group": "navigation@1.5"
         },
         {
           "command": "agentSkills.refreshInstalled",
@@ -274,7 +294,7 @@
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
     "test": "vitest run",
-    "package": "vsce package --no-dependencies --out agent-skills-vscode-${npm_package_version}.vsix",
+    "package": "node scripts/package.mjs",
     "publish": "vsce publish --no-dependencies",
     "lint": "tsc -b tsconfig.host.json tsconfig.webviews.json",
     "clean": "rimraf dist *.vsix tsconfig.tsbuildinfo"

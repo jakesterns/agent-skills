@@ -10,7 +10,7 @@ A centralized, version-controlled collection of reusable agent skills and refere
 
 | | Description | Best for |
 | --- | --- | --- |
-| 🧩 **[VS Code extension](extension/)** | Browse, scan, install, and **semantically search** skills inside VS Code | Day-to-day discovery and installation |
+| 🧩 **[VS Code extension](extension/)** | Browse, scan, install, **semantically search**, get workspace recommendations, monitor bridge health, and inspect Skill Doctor insights inside VS Code | Day-to-day discovery, installation, and library management |
 | ⚡ **[TypeScript CLI](packages/cli/)** | `npx agent-skills` binary that wraps the same install pipeline | CI, scripting, automation |
 | 🔌 **[MCP server](packages/mcp-server/)** | Cross-vendor `find_skill` tool for Claude Code, Codex, Cursor, Cline, and any MCP host | Letting external agents discover skills semantically |
 | 🐚 **[Bash CLI](scripts/install-skill.sh)** | Original `scripts/install-skill.sh` reference implementation | Minimal environments, audit/reference |
@@ -34,10 +34,10 @@ The local index lives at `~/.agent-skills/index/` and is auto-updated on every i
 | Provider | Integration Guide | Status |
 | --- | --- | --- |
 | [Claude Code](providers/claude-code.md) | Anthropic's CLI agent | Active |
-| [Codex](providers/codex.md) | OpenAI's coding agent | Planned |
-| [GitHub Copilot](providers/copilot.md) | GitHub's AI pair programmer | Planned |
-| [OpenClaw](providers/openclaw.md) | OpenClaw agent framework | Planned |
-| [Hermes Agent](providers/hermes-agent.md) | Hermes agent framework | Planned |
+| [Codex](providers/codex.md) | OpenAI's coding agent | Active via MCP bridge |
+| [GitHub Copilot](providers/copilot.md) | GitHub's AI pair programmer | Active for VS Code LLM/search integration |
+| [OpenClaw](providers/openclaw.md) | OpenClaw agent framework | Planned guide |
+| [Hermes Agent](providers/hermes-agent.md) | Hermes agent framework | Planned guide |
 
 ## Repository Structure
 
@@ -65,6 +65,10 @@ agent-skills/
 
 - **Skills** (`skills/`) contain instructions that an agent *executes*. They are verb-oriented: `code-review`, `lint-fix`, `generate-tests`.
 - **References** (`references/`) contain knowledge that an agent *reads* for context. They are noun-oriented: `typescript`, `rest-api-design`.
+
+### Bundled starter library
+
+The repository now includes fourteen first-party skills and three workflow/reference documents so users can install or expose useful markdown immediately, even before adding marketplace content. Highlights include security review, dependency audit, migration planning, test strategy, test failure triage, PR descriptions, release notes, Terraform plan review, CI failure triage, Docker hardening, API documentation, repo onboarding, and skill authoring.
 
 ## Quick Start
 
@@ -161,7 +165,7 @@ Install skills from [SkillsMP](https://skillsmp.com) and other sources using the
 ./scripts/install-skill.sh uninstall my-skill
 ```
 
-Every installation passes through a **6-stage pipeline**: search → fetch → security scan → transform → install → link providers. The security scanner validates frontmatter, checks for data exfiltration patterns, inspects scripts, and verifies GitHub provenance before any files enter the repo.
+Every installation passes through a **9-stage pipeline**: resolve → fetch → security scan → provenance → transform → categorize → install → link providers → record. The security scanner validates frontmatter, checks for data exfiltration patterns, inspects scripts, and verifies GitHub provenance before any files enter the repo.
 
 ### This Repo as a Claude Code Plugin Marketplace
 

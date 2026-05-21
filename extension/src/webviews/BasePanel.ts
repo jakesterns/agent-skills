@@ -33,6 +33,7 @@ export abstract class BasePanel<TIn, TOut> {
   protected readonly panel: vscode.WebviewPanel;
   private readonly disposables: vscode.Disposable[] = [];
   private readonly nonce: string;
+  private disposed = false;
 
   constructor(
     protected readonly context: vscode.ExtensionContext,
@@ -69,7 +70,22 @@ export abstract class BasePanel<TIn, TOut> {
 
   /** Send a message from the extension host to the React UI */
   protected post(message: TOut): void {
-    void this.panel.webview.postMessage(message);
+    if (this.disposed) return;
+    try {
+      void this.panel.webview.postMessage(message);
+    } catch (err) {
+      if ((err as Error).message.includes('disposed')) return;
+      throw err;
+    }
+  }
+
+  /** Track subscriptions owned by a concrete panel. */
+  protected track(disposable: vscode.Disposable): void {
+    if (this.disposed) {
+      disposable.dispose();
+      return;
+    }
+    this.disposables.push(disposable);
   }
 
   /** Bring the panel to the foreground */
@@ -79,11 +95,13 @@ export abstract class BasePanel<TIn, TOut> {
 
   /** Dispose the panel and any subscriptions */
   dispose(): void {
-    this.panel.dispose();
+    if (this.disposed) return;
+    this.disposed = true;
     while (this.disposables.length > 0) {
       const item = this.disposables.pop();
       item?.dispose();
     }
+    this.panel.dispose();
   }
 
   // ============================================================

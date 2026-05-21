@@ -38,10 +38,386 @@
       "path": "skills/code-quality/code-review/skill.md",
       "install_path": "skills/code-quality/code-review/",
       "version": "1.0.0",
-      "tags": ["review", "quality", "style", "correctness", "best-practices"],
-      "providers": ["claude-code", "codex", "copilot", "openclaw", "hermes-agent"],
-      "provider_adaptations": ["claude-code"]
+      "tags": [
+        "review",
+        "quality",
+        "style",
+        "correctness",
+        "best-practices"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": [
+        "claude-code"
+      ]
+    },
+    {
+      "name": "dependency-audit",
+      "display_name": "Dependency Audit",
+      "description": "Audits dependency files and package changes for vulnerable packages, risky upgrades, license concerns, and supply-chain exposure.",
+      "category": "code-quality",
+      "subcategory": null,
+      "path": "skills/code-quality/dependency-audit/skill.md",
+      "install_path": "skills/code-quality/dependency-audit/",
+      "version": "1.0.0",
+      "tags": [
+        "dependencies",
+        "supply-chain",
+        "security",
+        "licenses",
+        "maintenance"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "migration-planner",
+      "display_name": "Migration Planner",
+      "description": "Plans safe framework, library, API, database, or architecture migrations with phased rollout, compatibility checks, and rollback strategy.",
+      "category": "code-quality",
+      "subcategory": null,
+      "path": "skills/code-quality/migration-planner/skill.md",
+      "install_path": "skills/code-quality/migration-planner/",
+      "version": "1.0.0",
+      "tags": [
+        "migration",
+        "refactoring",
+        "planning",
+        "compatibility",
+        "rollout"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "security-review",
+      "display_name": "Security Review",
+      "description": "Reviews application code for security vulnerabilities, unsafe data handling, secret exposure, and risky defaults before merge or release.",
+      "category": "code-quality",
+      "subcategory": null,
+      "path": "skills/code-quality/security-review/skill.md",
+      "install_path": "skills/code-quality/security-review/",
+      "version": "1.0.0",
+      "tags": [
+        "security",
+        "review",
+        "vulnerabilities",
+        "secrets",
+        "compliance"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "pr-description",
+      "display_name": "PR Description",
+      "description": "Writes clear pull request descriptions from diffs, commits, or implementation notes, including summary, motivation, testing, risks, and rollout.",
+      "category": "git-workflow",
+      "subcategory": null,
+      "path": "skills/git-workflow/pr-description/skill.md",
+      "install_path": "skills/git-workflow/pr-description/",
+      "version": "1.0.0",
+      "tags": [
+        "pull-request",
+        "git",
+        "review",
+        "communication",
+        "release"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "release-notes",
+      "display_name": "Release Notes",
+      "description": "Produces release notes and changelog entries from commits, pull requests, or diffs with clear user impact and upgrade guidance.",
+      "category": "git-workflow",
+      "subcategory": null,
+      "path": "skills/git-workflow/release-notes/skill.md",
+      "install_path": "skills/git-workflow/release-notes/",
+      "version": "1.0.0",
+      "tags": [
+        "release-notes",
+        "changelog",
+        "git",
+        "communication",
+        "versioning"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "test-failure-triage",
+      "display_name": "Test Failure Triage",
+      "description": "Diagnoses failing tests, separates product regressions from flaky or stale tests, and proposes minimal fixes with verification steps.",
+      "category": "testing",
+      "subcategory": null,
+      "path": "skills/testing/test-failure-triage/skill.md",
+      "install_path": "skills/testing/test-failure-triage/",
+      "version": "1.0.0",
+      "tags": [
+        "testing",
+        "debugging",
+        "flaky-tests",
+        "ci",
+        "regression"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "test-strategy",
+      "display_name": "Test Strategy",
+      "description": "Designs a focused test plan for a feature, bug fix, refactor, or release by choosing the right unit, integration, end-to-end, and regression tests.",
+      "category": "testing",
+      "subcategory": null,
+      "path": "skills/testing/test-strategy/skill.md",
+      "install_path": "skills/testing/test-strategy/",
+      "version": "1.0.0",
+      "tags": [
+        "testing",
+        "coverage",
+        "strategy",
+        "regression",
+        "quality"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "api-documentation",
+      "display_name": "API Documentation",
+      "description": "Creates or reviews API documentation for endpoints, SDKs, schemas, examples, errors, authentication, and compatibility behavior.",
+      "category": "documentation",
+      "subcategory": null,
+      "path": "skills/documentation/api-documentation/skill.md",
+      "install_path": "skills/documentation/api-documentation/",
+      "version": "1.0.0",
+      "tags": [
+        "api",
+        "documentation",
+        "openapi",
+        "sdk",
+        "examples"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "repo-onboarding",
+      "display_name": "Repo Onboarding",
+      "description": "Summarizes a repository for humans or AI agents by mapping architecture, commands, conventions, key files, workflows, and safe first tasks.",
+      "category": "documentation",
+      "subcategory": null,
+      "path": "skills/documentation/repo-onboarding/skill.md",
+      "install_path": "skills/documentation/repo-onboarding/",
+      "version": "1.0.0",
+      "tags": [
+        "onboarding",
+        "documentation",
+        "architecture",
+        "repository",
+        "agents"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "skill-authoring",
+      "display_name": "Skill Authoring",
+      "description": "Helps create, review, and improve agent skill markdown with strong trigger descriptions, concise workflows, metadata, validation, and examples.",
+      "category": "documentation",
+      "subcategory": null,
+      "path": "skills/documentation/skill-authoring/skill.md",
+      "install_path": "skills/documentation/skill-authoring/",
+      "version": "1.0.0",
+      "tags": [
+        "skills",
+        "authoring",
+        "documentation",
+        "metadata",
+        "agents"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "ci-failure-triage",
+      "display_name": "CI Failure Triage",
+      "description": "Diagnoses CI/CD failures from logs and workflow files, identifies likely root cause, and recommends minimal fixes or retry guidance.",
+      "category": "devops",
+      "subcategory": null,
+      "path": "skills/devops/ci-failure-triage/skill.md",
+      "install_path": "skills/devops/ci-failure-triage/",
+      "version": "1.0.0",
+      "tags": [
+        "ci",
+        "github-actions",
+        "debugging",
+        "deployment",
+        "automation"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "docker-hardening",
+      "display_name": "Docker Hardening",
+      "description": "Reviews Dockerfiles and container configuration for security, reproducibility, image size, runtime permissions, and deployment reliability.",
+      "category": "devops",
+      "subcategory": null,
+      "path": "skills/devops/docker-hardening/skill.md",
+      "install_path": "skills/devops/docker-hardening/",
+      "version": "1.0.0",
+      "tags": [
+        "docker",
+        "containers",
+        "security",
+        "devops",
+        "optimization"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
+    },
+    {
+      "name": "terraform-plan-review",
+      "display_name": "Terraform Plan Review",
+      "description": "Reviews Terraform plans and IaC diffs for risky infrastructure changes, destructive actions, security exposure, drift, and rollout concerns.",
+      "category": "devops",
+      "subcategory": null,
+      "path": "skills/devops/terraform-plan-review/skill.md",
+      "install_path": "skills/devops/terraform-plan-review/",
+      "version": "1.0.0",
+      "tags": [
+        "terraform",
+        "infrastructure",
+        "devops",
+        "security",
+        "review"
+      ],
+      "providers": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "openclaw",
+        "hermes-agent"
+      ],
+      "provider_adaptations": []
     }
   ],
-  "references": []
+  "references": [
+    {
+      "name": "agent-workflows",
+      "topic": "agent-workflows",
+      "subtopic": null,
+      "install_path": "references/agent-workflows/",
+      "source": {
+        "url": "local:references/agent-workflows/README.md",
+        "ref": "local",
+        "installed_at": "2026-05-20",
+        "sha256": "e6feb2fa5db69e233de18796feb675e13f9426edcada62694ea3461903b09730"
+      }
+    },
+    {
+      "name": "skill-quality",
+      "topic": "skill-quality",
+      "subtopic": null,
+      "install_path": "references/skill-quality/",
+      "source": {
+        "url": "local:references/skill-quality/README.md",
+        "ref": "local",
+        "installed_at": "2026-05-20",
+        "sha256": "3dcf48c77771a21541696b6fe36adb605a55d0ae92909ee92adca25f70952f30"
+      }
+    },
+    {
+      "name": "team-skillfiles",
+      "topic": "team-skillfiles",
+      "subtopic": null,
+      "install_path": "references/team-skillfiles/",
+      "source": {
+        "url": "local:references/team-skillfiles/README.md",
+        "ref": "local",
+        "installed_at": "2026-05-20",
+        "sha256": "47a8500d82b1cbeef3bd0a2126322e05e3fb4de9f6f6582f4e9be8de79402ff4"
+      }
+    }
+  ]
 }

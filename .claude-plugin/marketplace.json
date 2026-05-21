@@ -13,15 +13,268 @@
     {
       "name": "code-review",
       "source": "./plugins/code-review",
-      "description": "Reviews code changes for quality, correctness, style, and potential issues. Provides actionable feedback with specific file and line references.",
+      "description": "Reviews code changes for quality, correctness, style, and potential issues.",
       "version": "1.0.0",
       "author": {
         "name": "agent-skills contributors"
       },
       "repository": "https://github.com/jakesterns/agent-skills",
       "license": "MIT",
-      "keywords": ["review", "quality", "style", "correctness", "best-practices"],
+      "keywords": [
+        "review",
+        "quality",
+        "style",
+        "correctness",
+        "best-practices"
+      ],
       "category": "code-quality"
+    },
+    {
+      "name": "dependency-audit",
+      "source": "./plugins/dependency-audit",
+      "description": "Audits dependency files and package changes for vulnerable packages, risky upgrades, license concerns, and supply-chain exposure.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "dependencies",
+        "supply-chain",
+        "security",
+        "licenses",
+        "maintenance"
+      ],
+      "category": "code-quality"
+    },
+    {
+      "name": "migration-planner",
+      "source": "./plugins/migration-planner",
+      "description": "Plans safe framework, library, API, database, or architecture migrations with phased rollout, compatibility checks, and rollback strategy.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "migration",
+        "refactoring",
+        "planning",
+        "compatibility",
+        "rollout"
+      ],
+      "category": "code-quality"
+    },
+    {
+      "name": "security-review",
+      "source": "./plugins/security-review",
+      "description": "Reviews application code for security vulnerabilities, unsafe data handling, secret exposure, and risky defaults before merge or release.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "security",
+        "review",
+        "vulnerabilities",
+        "secrets",
+        "compliance"
+      ],
+      "category": "code-quality"
+    },
+    {
+      "name": "pr-description",
+      "source": "./plugins/pr-description",
+      "description": "Writes clear pull request descriptions from diffs, commits, or implementation notes, including summary, motivation, testing, risks, and rollout.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "pull-request",
+        "git",
+        "review",
+        "communication",
+        "release"
+      ],
+      "category": "git-workflow"
+    },
+    {
+      "name": "release-notes",
+      "source": "./plugins/release-notes",
+      "description": "Produces release notes and changelog entries from commits, pull requests, or diffs with clear user impact and upgrade guidance.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "release-notes",
+        "changelog",
+        "git",
+        "communication",
+        "versioning"
+      ],
+      "category": "git-workflow"
+    },
+    {
+      "name": "test-failure-triage",
+      "source": "./plugins/test-failure-triage",
+      "description": "Diagnoses failing tests, separates product regressions from flaky or stale tests, and proposes minimal fixes with verification steps.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "testing",
+        "debugging",
+        "flaky-tests",
+        "ci",
+        "regression"
+      ],
+      "category": "testing"
+    },
+    {
+      "name": "test-strategy",
+      "source": "./plugins/test-strategy",
+      "description": "Designs a focused test plan for a feature, bug fix, refactor, or release by choosing the right unit, integration, end-to-end, and regression tests.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "testing",
+        "coverage",
+        "strategy",
+        "regression",
+        "quality"
+      ],
+      "category": "testing"
+    },
+    {
+      "name": "api-documentation",
+      "source": "./plugins/api-documentation",
+      "description": "Creates or reviews API documentation for endpoints, SDKs, schemas, examples, errors, authentication, and compatibility behavior.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "api",
+        "documentation",
+        "openapi",
+        "sdk",
+        "examples"
+      ],
+      "category": "documentation"
+    },
+    {
+      "name": "repo-onboarding",
+      "source": "./plugins/repo-onboarding",
+      "description": "Summarizes a repository for humans or AI agents by mapping architecture, commands, conventions, key files, workflows, and safe first tasks.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "onboarding",
+        "documentation",
+        "architecture",
+        "repository",
+        "agents"
+      ],
+      "category": "documentation"
+    },
+    {
+      "name": "skill-authoring",
+      "source": "./plugins/skill-authoring",
+      "description": "Helps create, review, and improve agent skill markdown with strong trigger descriptions, concise workflows, metadata, validation, and examples.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "skills",
+        "authoring",
+        "documentation",
+        "metadata",
+        "agents"
+      ],
+      "category": "documentation"
+    },
+    {
+      "name": "ci-failure-triage",
+      "source": "./plugins/ci-failure-triage",
+      "description": "Diagnoses CI/CD failures from logs and workflow files, identifies likely root cause, and recommends minimal fixes or retry guidance.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "ci",
+        "github-actions",
+        "debugging",
+        "deployment",
+        "automation"
+      ],
+      "category": "devops"
+    },
+    {
+      "name": "docker-hardening",
+      "source": "./plugins/docker-hardening",
+      "description": "Reviews Dockerfiles and container configuration for security, reproducibility, image size, runtime permissions, and deployment reliability.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "docker",
+        "containers",
+        "security",
+        "devops",
+        "optimization"
+      ],
+      "category": "devops"
+    },
+    {
+      "name": "terraform-plan-review",
+      "source": "./plugins/terraform-plan-review",
+      "description": "Reviews Terraform plans and IaC diffs for risky infrastructure changes, destructive actions, security exposure, drift, and rollout concerns.",
+      "version": "1.0.0",
+      "author": {
+        "name": "agent-skills contributors"
+      },
+      "repository": "https://github.com/jakesterns/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "terraform",
+        "infrastructure",
+        "devops",
+        "security",
+        "review"
+      ],
+      "category": "devops"
     }
   ]
 }

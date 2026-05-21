@@ -5,7 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-05-21
+
+### Added
+
+- **Guided Get Started panel** with first-run onboarding, starter packs, library status, agent bridge health, repair action, and workspace-aware recommendations.
+- **Workspace-aware recommendations** that detect Node/TypeScript, Python, Docker, Terraform, GitHub Actions, and dbt project signals and convert them into relevant catalog searches.
+- **Agent bridge health reporting** for Claude Code, Codex CLI, Gemini CLI, Cursor, Windsurf, and library-level rule files.
+- **Insights & Skill Doctor** local metadata dashboard that summarizes library health, usage patterns, top local queries, recent local events, and per-skill metadata quality.
+- **Local-only insights store** in VS Code global storage for marketplace searches, semantic-find searches, recommendation opens, and installs.
+- **Graphical update manager** for installed skills, including safe-update application from inside VS Code.
+- **Expanded bundled skill library** from one skill to fourteen physical skill markdown files across code quality, testing, git workflow, devops, and documentation.
+- **New bundled reference documents** for agent workflows, skill quality review, and team Skillfile usage.
+- **Claude plugin wrappers** for every bundled skill so the repository marketplace exposes the expanded skill inventory.
+- **Release content validation** via `npm run validate:content` to verify bundled skills, references, Claude plugin wrappers, and first-party catalog entries.
+- **Release test plan** at `docs/release-test-plan.md` covering automated gates, Extension Development Host checks, plugin marketplace checks, semantic discovery, bridge health, and packaging review.
+- **Release test results** at `docs/release-test-results.md` recording the 2026-05-21 Extension Development Host pass and console review.
+- **Extension activation test coverage** for provider registration, command registration, bridge configuration, GitHub token sync, background refresh behavior, and dispose wiring.
+
+### Changed
+
+- Extension README now documents guided onboarding, workspace recommendations, Insights & Skill Doctor, and the graphical update manager.
+- Extension command list now includes `Agent Skills: Get Started` and `Agent Skills: Insights & Skill Doctor`.
+- Catalog count and pipeline-stage copy now consistently report **2,513+ official and first-party skills** and the **9-stage** install pipeline.
+- Claude Code bridge documentation now points at `~/.claude.json`, matching the implementation.
+- Skills and references index pages now list the expanded bundled inventory.
+- Root `npm test` now runs content validation first and no longer fails solely because current Vitest workspaces have no test files.
+- Extension workspace now exposes `npm test --workspace extension` for VS Code activation coverage.
+
+### Fixed
+
+- VSIX packaging now uses a cross-platform Node wrapper so Windows produces `agent-skills-vscode-<version>.vsix` instead of a literal `${npm_package_version}` filename.
+
+## Earlier Development Notes
 
 ### Added — Phase 7: RAG-powered semantic skill discovery
 

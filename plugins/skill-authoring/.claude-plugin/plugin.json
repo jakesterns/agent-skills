@@ -1,0 +1,17 @@
+{
+  "name": "skill-authoring",
+  "version": "1.0.0",
+  "description": "Helps create, review, and improve agent skill markdown with strong trigger descriptions, concise workflows, metadata, validation, and examples.",
+  "author": {
+    "name": "agent-skills contributors"
+  },
+  "repository": "https://github.com/jakesterns/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "authoring",
+    "documentation",
+    "metadata",
+    "agents"
+  ]
+}

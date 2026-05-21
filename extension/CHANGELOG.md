@@ -2,6 +2,34 @@
 
 All notable changes to the Agent Skills VS Code extension are documented here.
 
+## [0.4.0] - 2026-05-21
+
+### Added
+
+- **Guided Get Started panel** - first-run onboarding with starter packs, library status, bridge health, repair action, and workspace-aware recommendations.
+- **Workspace recommendations** - detects common project signals such as Node/TypeScript, Python, Docker, Terraform, GitHub Actions, and dbt, then suggests relevant catalog searches and trusted starter skills.
+- **Agent bridge health dashboard** - shows Claude Code, Codex CLI, Gemini CLI, Cursor, Windsurf, and library-rule bridge status, with a repair action for stale or missing bridge entries.
+- **Insights & Skill Doctor** - local-only dashboard for usage metadata and library health. Tracks marketplace searches, semantic-find searches, recommendation opens, and installs on this machine, and flags missing files, short descriptions, sparse tags, missing provider metadata, duplicates, local-only skills, large files, and older installs.
+- **Graphical update manager** - `Agent Skills: Check for Updates` now opens a webview that summarizes update status and applies all safe updates inside VS Code.
+- **Expanded bundled skill library** - ships fourteen physical skills across code quality, testing, git workflow, devops, and documentation, plus new reference documents for agent workflows, skill quality, and team Skillfiles.
+- **Release content validation** - `npm run validate:content` verifies bundled skill files, manifest entries, references, Claude plugin wrappers, and first-party catalog entries.
+- **Release test plan** - `docs/release-test-plan.md` documents the automated and manual checks required before publishing.
+- **Extension activation test coverage** - verifies provider registration, command registration, bridge configuration, GitHub token sync, background refresh behavior, and dispose wiring.
+
+### Changed
+
+- Marketplace starter-pack links can now open the marketplace with an initial query already running.
+- Extension marketplace copy now advertises guided onboarding, workspace recommendations, bridge health, Skill Doctor insights, and the graphical update manager.
+- Documentation now consistently reports the bundled catalog as **2,513+ official and first-party skills** and the install pipeline as **9 stages**.
+- Skill and reference index pages now list the expanded physical markdown inventory.
+- `npm test` now passes in workspaces without test files by using Vitest's `--passWithNoTests` flag.
+- Extension workspace now exposes `npm test --workspace extension` for VS Code activation coverage.
+
+### Fixed
+
+- Claude Code documentation now points to the implemented MCP config location, `~/.claude.json`, instead of `~/.claude/settings.json`.
+- VSIX packaging now produces `agent-skills-vscode-<version>.vsix` on Windows instead of a literal `${npm_package_version}` filename.
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.3.9] — 2026-04-12

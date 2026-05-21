@@ -1,11 +1,17 @@
 {
   "name": "code-review",
   "version": "1.0.0",
-  "description": "Reviews code changes for quality, correctness, style, and potential issues. Provides actionable feedback with specific file and line references.",
+  "description": "Reviews code changes for quality, correctness, style, and potential issues.",
   "author": {
     "name": "agent-skills contributors"
   },
   "repository": "https://github.com/jakesterns/agent-skills",
   "license": "MIT",
-  "keywords": ["review", "quality", "style", "correctness", "best-practices"]
+  "keywords": [
+    "review",
+    "quality",
+    "style",
+    "correctness",
+    "best-practices"
+  ]
 }
